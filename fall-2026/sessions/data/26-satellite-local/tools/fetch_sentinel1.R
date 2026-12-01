@@ -1,16 +1,18 @@
-# AEM 6850, session 26. Downloads the Sentinel-1 radar image of 1 September 2024 over our image's box.
+# AEM 6850, session 26. Downloads the Sentinel-1 radar image of 18 December 2024 over our image's box.
 # Run in the 26-satellite-local folder (open 26-satellite-local.Rproj first):
 #   source("tools/fetch_sentinel1.R")
 # Needs the network. About 1 minute. A file already on disk is never fetched again.
 # Source: Microsoft Planetary Computer, collection sentinel-1-rtc (radiometrically terrain-corrected Sentinel-1,
-#   VV polarisation, 10 m, linear power), orbit 106, two frames of 1 September 2024 (S1A).
+#   VV polarisation, 10 m, linear power), orbit 106, two frames of 18 December 2024 (S1A, 23:00 UTC, 6 pm in Ithaca).
+#   Sentinel-2's camera passed the same day at 11 am (tools/fetch_sentinel2.R).
 #   https://planetarycomputer.microsoft.com/dataset/sentinel-1-rtc . Licence CC BY 4.0 (Catalyst, Microsoft).
 #   Caveat: the collection's catalog record says "msft:requires_account": true. The search and the anonymous
 #   signing below (https://planetarycomputer.microsoft.com/api/sas/v1/sign) worked without an account on 2026-11-23
-#   and 2026-11-24. The fallback with no account flag is the collection sentinel-1-grd (20 August 2024).
+#   and 2026-11-24, and again on 2026-11-30. The fallback with no account flag is the collection sentinel-1-grd,
+#   which holds the same pass without the terrain correction.
 #   Contains modified Copernicus Sentinel data (2024).
 # Reads: data/sentinel2/s2_20240815_cayuga_20m.tif (the box and its 20 m cells).
-# Writes: data/sentinel1/s1_vv_db_20240901_cayuga_20m.tif: VV backscatter in decibels times 10, as whole numbers
+# Writes: data/sentinel1/s1_vv_db_20241218_cayuga_20m.tif: VV backscatter in decibels times 10, as whole numbers
 #   (divide by 10 for dB), on the 20 m cells of the Sentinel-2 image. The 10 m frames are averaged to 20 m in linear
 #   power before the conversion to decibels.
 
@@ -27,9 +29,9 @@
   misc <- list()
   misc$stac  <- "https://planetarycomputer.microsoft.com/api/stac/v1"
   misc$sign  <- "https://planetarycomputer.microsoft.com/api/sas/v1/sign"
-  misc$day   <- "2024-09-01T00:00:00Z/2024-09-01T23:59:59Z"
+  misc$day   <- "2024-12-18T00:00:00Z/2024-12-18T23:59:59Z"
   misc$s2    <- "data/sentinel2/s2_20240815_cayuga_20m.tif"
-  misc$out   <- "data/sentinel1/s1_vv_db_20240901_cayuga_20m.tif"
+  misc$out   <- "data/sentinel1/s1_vv_db_20241218_cayuga_20m.tif"
   dir.create(dirname(misc$out), recursive = TRUE, showWarnings = FALSE)
 
 # 2). Search, sign and read the two frames ----

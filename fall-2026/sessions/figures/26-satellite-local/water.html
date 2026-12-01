@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Water bodies in our image</title>
+<!-- AEM 6850, session 26. Our Sentinel-2 image of Cayuga Lake (15 August 2024, true colour, 20 m) and ESA's
+     WorldCover 2021 water (class 80) on 10 m cells, each water body in its own colour, Cayuga Lake in blue.
+     Images made by _figures-26.R (block water_viewer). Positions in metres from the image's north-west corner
+     (UTM zone 18N). No library and no network request: the page reads only the two images in water/. -->
+<style>
+  :root { --ink: #222; --rule: #bbb; --acc: #C0392B; }
+  html, body { margin: 0; padding: 0; height: 100%; background: #fff; color: var(--ink);
+               font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 15px; }
+  body { display: flex; flex-direction: column; overflow: hidden; }
+  .bar { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-bottom: 1px solid var(--rule); flex: none; flex-wrap: wrap; }
+  .bar button { font: inherit; font-size: 15px; padding: 4px 12px; border: 1px solid var(--rule); background: #fff; color: var(--ink);
+                border-radius: 4px; cursor: pointer; }
+  .bar button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .bar .sep { width: 1px; height: 24px; background: var(--rule); margin: 0 4px; }
+  .bar .hint { margin-left: auto; font-size: 15px; color: #555; }
+  .map { position: relative; flex: 1; overflow: hidden; background: #f4f4f4; cursor: grab; touch-action: none; user-select: none; }
+  .map.drag { cursor: grabbing; }
+  .map img { position: absolute; left: 0; top: 0; transform-origin: 0 0; -webkit-user-drag: none; }
+  .map img.px { image-rendering: pixelated; }
+  .box { position: absolute; background: rgba(255,255,255,0.94); border: 1px solid var(--rule); padding: 6px 8px; font-size: 15px; }
+  .info { left: 8px; top: 8px; font-weight: 700; max-width: 60%; }
+  .info span { display: block; font-weight: 400; margin-top: 2px; }
+  .scale { right: 8px; bottom: 8px; text-align: center; }
+  .scale .rule { height: 6px; background: var(--ink); margin: 4px auto 0; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <button data-show="photo">Photo</button>
+  <button data-show="water">Water map</button>
+  <button data-show="both" class="on">Both</button>
+  <span class="sep"></span>
+  <button data-go="all">Whole image</button>
+  <button data-go="ponds">Ponds west of the lake</button>
+  <span class="hint">Scroll or pinch to zoom, drag to pan</span>
+</div>
+<div class="map" id="map">
+  <img id="photo" src="water/photo.jpg" alt="Sentinel-2 true colour, 15 August 2024" draggable="false">
+  <img id="water" src="water/water.png" alt="ESA's water on 10 m cells, one colour per water body" draggable="false">
+  <div class="box info" id="info"></div>
+  <div class="box scale"><span id="scaletext">10 km</span><div class="rule" id="scalerule"></div></div>
+</div>
+<script>
+(function () {
+  var W0 = 29800, H0 = 58320;                            // our image, metres
+  var GO = {all: [0, 0, W0, H0], ponds: [3630 - 500, 10090 - 500, 2000, 2000]};   // left, top, width, height
+  var TXT = {
+    photo: ["What the camera saw", "Sentinel-2, 15 August 2024, true colour, 20 m pixels"],
+    water: ["ESA's water map", "Water (class 80) on 10 m cells. One colour per water body; Cayuga Lake in blue"],
+    both:  ["Water map over the photo", "ESA's water bodies on top of the Sentinel-2 photo"]
+  };
+  var map = document.getElementById("map"), photo = document.getElementById("photo"), water = document.getElementById("water");
+  var info = document.getElementById("info");
+  var s = 1, tx = 0, ty = 0, show = "both", anim = null;
+  function nice(m) { var p = Math.pow(10, Math.floor(Math.log10(m))), f = m / p; return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p; }
+  function fitTo(r) {
+    var W = map.clientWidth, H = map.clientHeight, sc = Math.min(W / r[2], H / r[3]);
+    return {s: sc, tx: W / 2 - (r[0] + r[2] / 2) * sc, ty: H / 2 - (r[1] + r[3] / 2) * sc};
+  }
+  function place(im, nw) {
+    im.style.width = W0 + "px"; im.style.height = H0 + "px";
+    im.style.transform = "translate(" + tx + "px," + ty + "px) scale(" + s + ")";
+    im.classList.toggle("px", W0 * s / (im.naturalWidth || nw) > 1.5);
+  }
+  function render() {
+    var W = map.clientWidth, H = map.clientHeight, m = 60;
+    tx = Math.min(W - m, Math.max(m - W0 * s, tx)); ty = Math.min(H - m, Math.max(m - H0 * s, ty));
+    place(photo, 1490); place(water, 2980);
+    photo.style.display = show === "water" ? "none" : "";
+    water.style.display = show === "photo" ? "none" : "";
+    water.style.opacity = show === "both" ? 0.8 : 1;
+    map.style.background = show === "water" ? "#e9e6e0" : "#f4f4f4";
+    info.innerHTML = TXT[show][0] + "<span>" + TXT[show][1] + "</span>";
+    var bar = nice(110 / s);
+    document.getElementById("scaletext").textContent = bar >= 1000 ? (bar / 1000) + " km" : bar + " m";
+    document.getElementById("scalerule").style.width = (bar * s) + "px";
+  }
+  function go(k) {
+    if (anim) cancelAnimationFrame(anim);
+    var a = {s: s, tx: tx, ty: ty}, b = fitTo(GO[k]), t0 = performance.now(), T = 800;
+    var W = map.clientWidth, H = map.clientHeight;
+    var ca = {x: (W / 2 - a.tx) / a.s, y: (H / 2 - a.ty) / a.s}, cb = {x: GO[k][0] + GO[k][2] / 2, y: GO[k][1] + GO[k][3] / 2};
+    function step(t) {
+      var u = Math.min(1, (t - t0) / T), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+      s = Math.exp(Math.log(a.s) + (Math.log(b.s) - Math.log(a.s)) * e);
+      var x = ca.x + (cb.x - ca.x) * e, y = ca.y + (cb.y - ca.y) * e;
+      tx = W / 2 - x * s; ty = H / 2 - y * s; render();
+      anim = u < 1 ? requestAnimationFrame(step) : null;
+    }
+    anim = requestAnimationFrame(step);
+  }
+  function zoomAt(f, cx, cy) {
+    var lo = fitTo(GO.all).s * 0.8, hi = map.clientWidth / 150;          // from the whole image to about 150 m across
+    var ns = Math.min(hi, Math.max(lo, s * f)); f = ns / s;
+    tx = cx - (cx - tx) * f; ty = cy - (cy - ty) * f; s = ns; render();
+  }
+  document.querySelectorAll(".bar button[data-show]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      show = b.dataset.show;
+      document.querySelectorAll(".bar button[data-show]").forEach(function (c) { c.classList.toggle("on", c === b); });
+      render();
+    });
+  });
+  document.querySelectorAll(".bar button[data-go]").forEach(function (b) { b.addEventListener("click", function () { go(b.dataset.go); }); });
+  map.addEventListener("wheel", function (e) {
+    e.preventDefault(); if (anim) { cancelAnimationFrame(anim); anim = null; }
+    var r = map.getBoundingClientRect(), dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+    zoomAt(Math.exp(-dy * 0.002), e.clientX - r.left, e.clientY - r.top);
+  }, {passive: false});
+  var P = {}, last = null;
+  function pts() { return Object.keys(P).map(function (k) { return P[k]; }); }
+  map.addEventListener("pointerdown", function (e) {
+    if (anim) { cancelAnimationFrame(anim); anim = null; }
+    map.setPointerCapture(e.pointerId); var r = map.getBoundingClientRect();
+    P[e.pointerId] = {x: e.clientX - r.left, y: e.clientY - r.top}; last = null; map.classList.add("drag");
+  });
+  map.addEventListener("pointermove", function (e) {
+    if (!P[e.pointerId]) return;
+    var r = map.getBoundingClientRect(); P[e.pointerId] = {x: e.clientX - r.left, y: e.clientY - r.top};
+    var p = pts(), cur;
+    if (p.length === 1) cur = {x: p[0].x, y: p[0].y, d: 0};
+    else { var a = p[0], b = p[1]; cur = {x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y)}; }
+    if (last && last.n === p.length) {
+      tx += cur.x - last.x; ty += cur.y - last.y;
+      if (p.length > 1 && last.d > 0) zoomAt(cur.d / last.d, cur.x, cur.y); else render();
+    }
+    cur.n = p.length; last = cur;
+  });
+  function up(e) { delete P[e.pointerId]; last = null; if (!pts().length) map.classList.remove("drag"); }
+  map.addEventListener("pointerup", up); map.addEventListener("pointercancel", up);
+  map.addEventListener("dblclick", function (e) { e.preventDefault(); go("all"); });
+  window.addEventListener("resize", render);
+  [photo, water].forEach(function (im) { im.addEventListener("load", render); });
+  var f = fitTo(GO.all); s = f.s; tx = f.tx; ty = f.ty; render();
+})();
+</script>
+</body>
+</html>

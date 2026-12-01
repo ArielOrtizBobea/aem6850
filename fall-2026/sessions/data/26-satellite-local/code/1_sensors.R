@@ -1,8 +1,8 @@
-# AEM 6850, session 26 (Drone & satellite imagery). Passive and active sensors
-# Script 1 of 7 - the pictures of part 1: Cayuga Lake on a cloudy day by camera (Sentinel-2, 30 August 2024)
-# and by radar (Sentinel-1, 1 September 2024), and the five Sentinel-2 bands in our image
-# Reads: data/sentinel2/s2_tci_20240830_cayuga.tif (the camera's true colour, 10 m, 2.5 MB),
-#        data/sentinel1/s1_vv_db_20240901_cayuga_20m.tif (radar backscatter, decibels times 10, 20 m, 5.2 MB),
+# AEM 6850, session 26 (Drone & satellite imagery). What cameras record
+# Script 1 of 7 - the pictures of part 1: Cayuga Lake on a cloudy day, 18 December 2024, by camera (Sentinel-2,
+# 11 am) and by radar (Sentinel-1, 6 pm), and the five Sentinel-2 bands in our image
+# Reads: data/sentinel2/s2_tci_20241218_cayuga.tif (the camera's true colour, 20 m, 0.1 MB),
+#        data/sentinel1/s1_vv_db_20241218_cayuga_20m.tif (radar backscatter, decibels times 10, 20 m, 5.2 MB),
 #        data/sentinel2/s2_20240815_cayuga_20m.tif (our image of 15 August 2024, only its layer names here)
 # Writes: nothing
 # Open 26-satellite-local.Rproj first, so R starts in the project folder; then
@@ -21,17 +21,17 @@
   rm(want, need)
   options(width = 100); terraOptions(progress = 0, memmax = 2)
   misc <- list()
-  misc$camera <- "data/sentinel2/s2_tci_20240830_cayuga.tif"         # true colour, 30 August 2024
-  misc$radar  <- "data/sentinel1/s1_vv_db_20240901_cayuga_20m.tif"   # VV backscatter, dB x 10
+  misc$camera <- "data/sentinel2/s2_tci_20241218_cayuga.tif"         # true colour, 18 December 2024, 11 am
+  misc$radar  <- "data/sentinel1/s1_vv_db_20241218_cayuga_20m.tif"   # VV backscatter, dB x 10, same day, 6 pm
   misc$s2     <- "data/sentinel2/s2_20240815_cayuga_20m.tif"         # our image, 15 August 2024
 
-# 2). Cayuga Lake on a cloudy day ----
-  # The camera saw almost only cloud on 30 August 2024. Two days later, radar showed the lake's outline.
+# 2). Cloud hides the ground from cameras ----
+  # On 18 December 2024 the camera saw only cloud at 11 am. At 6 pm the radar showed the lakes.
   cam <- rast(misc$camera)                 # red, green and blue, 0 to 255
   rad <- rast(misc$radar) / 10             # decibels
   par(mfrow = c(1, 2))
-  plotRGB(cam, r = 1, g = 2, b = 3)                                  # the camera, 30 August
-  plot(rad, col = grey.colors(50), range = c(-20, -2), legend = FALSE)   # the radar, 1 September
+  plotRGB(cam, r = 1, g = 2, b = 3)                                  # the camera, 11 am: all cloud
+  plot(rad, col = grey.colors(50), range = c(-20, -2), legend = FALSE)   # the radar, 6 pm
   par(mfrow = c(1, 1))
   # Calm water reflects the radar signal away from the satellite, so the lakes look dark.
   round(global(rad, quantile, probs = c(0.02, 0.5, 0.98), na.rm = TRUE), 1)

@@ -24,11 +24,11 @@
   misc$s2     <- "data/sentinel2/s2_20240815_cayuga_20m.tif"           # B02, B03, B04, B8A, B11, SCL
   misc$scale  <- 10000      # the file stores reflectance times 10,000; the offset is already applied
 
-# 2). The image of 15 August 2024 ----
+# 2). Finding a clear Sentinel-2 image ----
   s2_search <- read.csv("data_clean/catalog/s2_search_20240810_20240820.csv")
   print(s2_search[s2_search$tile == "18TUN", c("id", "date", "cloud")], row.names = FALSE)
 
-# 3). Reading the image in R ----
+# 3). Reading the Sentinel-2 image in R ----
   s2 <- rast("data/sentinel2/s2_20240815_cayuga_20m.tif")
   s2
   refl <- s2[[1:5]] / 10000                        # reflectance, from 0 to 1
@@ -40,7 +40,7 @@
   lake <- project(vect(cbind(-76.715, 42.700), crs = "EPSG:4326"), crs(s2))
   round(extract(refl, lake, ID = FALSE), 4)
 
-# 5). True and false colour ----
+# 5). Colour is a choice of three bands ----
   box   <- project(vect(ext(-76.56, -76.44, 42.43, 42.50), crs = "EPSG:4326"), crs(refl))
   south <- crop(refl, box)                                     # the south end of the lake
   par(mfrow = c(1, 2))                                         # two pictures side by side

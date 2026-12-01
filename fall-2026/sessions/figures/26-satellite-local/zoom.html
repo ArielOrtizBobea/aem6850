@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One corn field from a satellite, a plane and a drone</title>
+<!-- AEM 6850, session 26. One corn field near Lenoir, North Carolina, seen by Sentinel-2 (16 November 2024, 10 m pixels),
+     USDA's aerial photo (NAIP, 29 August 2025, 0.3 m) and a drone (12 November 2024, 4.1 cm; NC State Extension via
+     OpenAerialMap, CC BY 4.0). Images made by _figures-26.R (block zoom_viewer) from data/26-satellite-local/data/zoom/
+     and data/drone/. Positions in metres from the north-west corner of the satellite square (UTM zone 17N).
+     No library and no network request: the page reads only the four images in zoom/. -->
+<style>
+  :root { --ink: #222; --rule: #bbb; --acc: #C0392B; }
+  html, body { margin: 0; padding: 0; height: 100%; background: #fff; color: var(--ink);
+               font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 15px; }
+  body { display: flex; flex-direction: column; overflow: hidden; }
+  .bar { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-bottom: 1px solid var(--rule); flex: none; flex-wrap: wrap; }
+  .bar button { font: inherit; font-size: 15px; padding: 4px 12px; border: 1px solid var(--rule); background: #fff; color: var(--ink);
+                border-radius: 4px; cursor: pointer; }
+  .bar button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .bar .hint { margin-left: auto; font-size: 15px; color: #555; }
+  .map { position: relative; flex: 1; overflow: hidden; background: #fff; cursor: grab; touch-action: none; user-select: none; }
+  .map.drag { cursor: grabbing; }
+  .map img { position: absolute; left: 0; top: 0; transform-origin: 0 0; -webkit-user-drag: none; }
+  .map img.px { image-rendering: pixelated; }
+  .sq { position: absolute; border: 2px solid var(--acc); box-shadow: 0 0 0 1.5px #fff; pointer-events: none; }
+  .box { position: absolute; background: rgba(255,255,255,0.94); border: 1px solid var(--rule); padding: 6px 8px; font-size: 15px; }
+  .info { left: 8px; top: 8px; font-weight: 700; }
+  .info span { display: block; font-weight: 400; margin-top: 2px; }
+  .scale { right: 8px; bottom: 8px; text-align: center; }
+  .scale .rule { height: 6px; background: var(--ink); margin: 4px auto 0; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <button data-go="0" class="on">Satellite, 10 m</button>
+  <button data-go="1">Plane, 0.3 m</button>
+  <button data-go="2">Drone, 4.1 cm</button>
+  <button data-go="3">Drone, closer</button>
+  <span class="hint">Scroll or pinch to zoom, drag to pan, double click to reset</span>
+</div>
+<div class="map" id="map">
+  <div class="box info" id="info"></div>
+  <div class="box scale"><span id="scaletext">1 km</span><div class="rule" id="scalerule"></div></div>
+</div>
+<script>
+(function () {
+  // left, top, width, height in metres from the north-west corner of the 4 km satellite square
+  var LAYERS = [
+    {src: "zoom/s2.jpg",           l: 5,       t: 5,       w: 3980,   h: 3990,
+     name: "Sentinel-2 satellite", note: "16 November 2024, 10 m pixels"},
+    {src: "zoom/naip.jpg",         l: 1683.1,  t: 1706.9,  w: 600,    h: 600,
+     name: "USDA aerial photo, from a plane", note: "29 August 2025, 0.3 m pixels"},
+    {src: "zoom/drone_field.png",  l: 1843.69, t: 1863.3,  w: 277.96, h: 286.85,
+     name: "Drone photo", note: "12 November 2024, 4.1 cm pixels (shown at 25 cm)"},
+    {src: "zoom/drone_detail.jpg", l: 1980,    t: 1980.01, w: 40,     h: 40,
+     name: "Drone photo", note: "12 November 2024, 4.1 cm pixels"}
+  ];
+  var C = 2000, LEVELS = [4000, 400, 40, 4];            // the view's width in metres at each button; all centred on C, C
+  var map = document.getElementById("map"), info = document.getElementById("info");
+  var s0 = 1, s = 1, tx = 0, ty = 0, anim = null;        // s: screen pixels per metre; tx, ty: screen position of 0, 0
+
+  LAYERS.forEach(function (d) {
+    d.el = document.createElement("img"); d.el.src = d.src; d.el.alt = d.name + ", " + d.note; d.el.draggable = false;
+    map.insertBefore(d.el, info);
+  });
+  var SQ = LEVELS.slice(1).map(function (w) {           // the outline of each next square, as on the slide's figure
+    var e = document.createElement("div"); e.className = "sq"; map.insertBefore(e, info); return {w: w, el: e};
+  });
+
+  function nice(m) { var p = Math.pow(10, Math.floor(Math.log10(m))), f = m / p; return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p; }
+  function fit(w) { var W = map.clientWidth, H = map.clientHeight; return Math.min(W, H) / w; }
+  function render() {
+    var W = map.clientWidth, H = map.clientHeight, m = 60;
+    tx = Math.min(W - m, Math.max(m - 4000 * s, tx)); ty = Math.min(H - m, Math.max(m - 4000 * s, ty));
+    var cx = (W / 2 - tx) / s, cy = (H / 2 - ty) / s, top = 0;
+    LAYERS.forEach(function (d, i) {
+      var sw = d.w * s, hide = sw > 120000;               // a layer this wide sits under a finer one
+      d.el.style.display = hide ? "none" : "";
+      if (hide) return;
+      var nw = d.el.naturalWidth || 1;
+      d.el.style.width = d.w + "px"; d.el.style.height = d.h + "px";
+      d.el.style.transform = "translate(" + (tx + d.l * s) + "px," + (ty + d.t * s) + "px) scale(" + s + ")";
+      d.el.classList.toggle("px", sw / nw > 1.5);           // show the pixels as squares once they are larger than the screen's
+      if (cx >= d.l && cx <= d.l + d.w && cy >= d.t && cy <= d.t + d.h && sw > 0.3 * Math.min(W, H)) top = i;   // the layer that fills the view
+    });
+    var d = LAYERS[top];
+    info.innerHTML = d.name + "<span>" + d.note + "</span>";
+    SQ.forEach(function (q) {
+      var px = q.w * s, show = px > 14 && px < 0.45 * Math.min(W, H);
+      q.el.style.display = show ? "" : "none";
+      if (!show) return;
+      q.el.style.left = (tx + (C - q.w / 2) * s - 2) + "px"; q.el.style.top = (ty + (C - q.w / 2) * s - 2) + "px";
+      q.el.style.width = px + "px"; q.el.style.height = px + "px";
+    });
+    var bar = nice(110 / s);
+    document.getElementById("scaletext").textContent = bar >= 1000 ? (bar / 1000) + " km" : bar >= 1 ? bar + " m" : Math.round(bar * 100) + " cm";
+    document.getElementById("scalerule").style.width = (bar * s) + "px";
+    var lv = LEVELS.map(function (w) { return Math.abs(Math.log(fit(w) / s)); });
+    var k = lv.indexOf(Math.min.apply(null, lv));
+    document.querySelectorAll(".bar button").forEach(function (b) { b.classList.toggle("on", +b.dataset.go === k && lv[k] < 0.25); });
+  }
+  function centre(sNew) { var W = map.clientWidth, H = map.clientHeight; return {s: sNew, tx: W / 2 - C * sNew, ty: H / 2 - C * sNew}; }
+  function go(k) {                                       // glide to a level, zooming on a log scale
+    if (anim) cancelAnimationFrame(anim);
+    var a = {s: s, tx: tx, ty: ty}, b = centre(fit(LEVELS[k])), t0 = performance.now(), T = 900;
+    var W = map.clientWidth, H = map.clientHeight;
+    var ca = {x: (W / 2 - a.tx) / a.s, y: (H / 2 - a.ty) / a.s};
+    function step(t) {
+      var u = Math.min(1, (t - t0) / T), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+      s = Math.exp(Math.log(a.s) + (Math.log(b.s) - Math.log(a.s)) * e);
+      var x = ca.x + (C - ca.x) * e, y = ca.y + (C - ca.y) * e;
+      tx = W / 2 - x * s; ty = H / 2 - y * s; render();
+      if (u < 1) anim = requestAnimationFrame(step); else anim = null;
+    }
+    anim = requestAnimationFrame(step);
+  }
+  function reset() { s0 = fit(LEVELS[0]); var c = centre(s0); s = c.s; tx = c.tx; ty = c.ty; render(); }
+  function zoomAt(f, cx, cy) {
+    var ns = Math.min(fit(2), Math.max(s0 * 0.8, s * f)); f = ns / s;
+    tx = cx - (cx - tx) * f; ty = cy - (cy - ty) * f; s = ns; render();
+  }
+  document.querySelectorAll(".bar button").forEach(function (b) { b.addEventListener("click", function () { go(+b.dataset.go); }); });
+  map.addEventListener("dblclick", function (e) { e.preventDefault(); reset(); });
+  map.addEventListener("wheel", function (e) {
+    e.preventDefault(); if (anim) { cancelAnimationFrame(anim); anim = null; }
+    var r = map.getBoundingClientRect(), dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+    zoomAt(Math.exp(-dy * 0.002), e.clientX - r.left, e.clientY - r.top);
+  }, {passive: false});
+  var P = {}, last = null;                               // drag with one pointer, pinch with two
+  function pts() { return Object.keys(P).map(function (k) { return P[k]; }); }
+  map.addEventListener("pointerdown", function (e) {
+    if (anim) { cancelAnimationFrame(anim); anim = null; }
+    map.setPointerCapture(e.pointerId); var r = map.getBoundingClientRect();
+    P[e.pointerId] = {x: e.clientX - r.left, y: e.clientY - r.top}; last = null; map.classList.add("drag");
+  });
+  map.addEventListener("pointermove", function (e) {
+    if (!P[e.pointerId]) return;
+    var r = map.getBoundingClientRect(); P[e.pointerId] = {x: e.clientX - r.left, y: e.clientY - r.top};
+    var p = pts(), cur;
+    if (p.length === 1) cur = {x: p[0].x, y: p[0].y, d: 0};
+    else { var a = p[0], b = p[1]; cur = {x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y)}; }
+    if (last && last.n === p.length) {
+      tx += cur.x - last.x; ty += cur.y - last.y;
+      if (p.length > 1 && last.d > 0) zoomAt(cur.d / last.d, cur.x, cur.y); else render();
+    }
+    cur.n = p.length; last = cur;
+  });
+  function up(e) { delete P[e.pointerId]; last = null; if (!pts().length) map.classList.remove("drag"); }
+  map.addEventListener("pointerup", up); map.addEventListener("pointercancel", up);
+  window.addEventListener("resize", function () {
+    var full = Math.abs(s - s0) < 1e-9; if (full) reset(); else { s0 = fit(LEVELS[0]); render(); }
+  });
+  LAYERS.forEach(function (d) { d.el.addEventListener("load", render); });
+  reset();
+})();
+</script>
+</body>
+</html>

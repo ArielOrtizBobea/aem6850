@@ -1,7 +1,9 @@
 # AEM 6850, session 26 (Drone & satellite imagery). Drone images
 # Script 2 of 7 - the drone image of a corn trial read in R, its black corners set to NA with mask(),
-# the field averaged to 10 m and 30 m cells, the Census road line against the road in the image
+# the field averaged to 10 m and 30 m cells, the Census road line against the road in the image and on USDA's
+# aerial photo of the same road
 # Reads: data/drone/willis_corn_trial.tif (the drone image as OpenAerialMap serves it, 11.4 MB),
+#        data/drone/naip_2025_pennell.tif (USDA's aerial photo of the road, 29 August 2025, 0.3 m, 0.3 MB),
 #        data_clean/drone/caldwell_roads_near_mosaic.gpkg (Census TIGER roads near the field),
 #        data_clean/drone/tiger_offset.csv (the road offsets measured before class)
 # Writes: nothing
@@ -23,13 +25,14 @@
   misc$mosaic <- "data/drone/willis_corn_trial.tif"                  # 4.1 cm pixels, UTM zone 17N
   misc$roads  <- "data_clean/drone/caldwell_roads_near_mosaic.gpkg"
   misc$offset <- "data_clean/drone/tiger_offset.csv"
+  misc$naip   <- "data/drone/naip_2025_pennell.tif"                 # 0.3 m, NAD83 / UTM zone 17N
 
-# 2). Reading the drone image in R ----
+# 2). Reading the drone photo in R ----
   mo <- rast("data/drone/willis_corn_trial.tif")
   mo
   mo <- mask(mo, sum(mo) == 0, maskvalues = TRUE)   # black corners become NA
 
-# 3). The same field in 10 m and 30 m cells ----
+# 3). 10 m cells hide the corn rows ----
   m10 <- aggregate(mo, fact = 243, fun = "mean", na.rm = TRUE)   # 243 pixels x 4.1 cm = 10 m cells
   m30 <- aggregate(mo, fact = 730, fun = "mean", na.rm = TRUE)   # 730 pixels x 4.1 cm = 30 m cells
   # page: counting the cells with some image
@@ -37,7 +40,7 @@
   n30 <- global(!is.na(m30[[1]]), "sum")[[1]]
   c(cells_10m = n10, cells_30m = n30)
 
-# 4). A Census road on the drone image ----
+# 4). The drone photo sits 4 m off the map ----
   # page: at three points along the TIGER line, read the pixels on a line of 50 m across the road,
   # one every 4 cm. Asphalt here is blue-grey, so its blue layer is higher than its red layer.
   # The road is the nearest stretch of asphalt wider than 3 m.
@@ -68,5 +71,16 @@
   }))
   off
   read.csv(misc$offset)[, c("point", "width_m", "offset_to_centre_m")]   # measured before class
+
+  # Which layer is off? A third source: USDA's aerial photo of the same 40 x 30 m around the middle point.
+  # The aerial photo is NAD83 and the road line was moved to WGS 84 with sf's default step, which keeps the
+  # same numbers, so the two are drawn at their own numbers.
+  na  <- rast(misc$naip)
+  p5  <- st_coordinates(st_line_sample(ln, sample = 0.5))[1, 1:2]
+  win <- ext(p5[1] - 20, p5[1] + 20, p5[2] - 15, p5[2] + 15)
+  par(mfrow = c(1, 2))
+  plotRGB(crop(mo, win)); plot(st_geometry(ln), add = TRUE, col = "red", lwd = 3)   # along the road's edge
+  plotRGB(crop(na, win)); plot(st_geometry(ln), add = TRUE, col = "red", lwd = 3)   # down the road's centre
+  par(mfrow = c(1, 1))
 
 # the end ----

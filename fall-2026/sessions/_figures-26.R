@@ -292,84 +292,124 @@ cat("  f14: cells with data", n10, n30, "; cell sizes", round(res(m10)[1], 3), r
 # ==== END BLOCK ====
 
 # ==== BLOCK: f15_road DEPS: mosaic_data ====
-# The Census line for Pennell St NE against the road in the image (slide 14): a 40 x 30 m window at the 50% point.
+# The drone photo sits 4 m off the map (slide 14): the same 40 x 30 m window at the 50% point of Pennell St NE.
+# a. the drone photo, where the Census (TIGER) line runs along the road's edge, 4.5 m from the centre measured on it;
+# b. USDA's aerial photo (NAIP, 29 August 2025, 0.3 m), where the same line runs down the road's centre.
+# The aerial photo is NAD83 and the line was moved to WGS 84 with sf's default step (same numbers), so the photo is
+# drawn at its own numbers (tools/fetch_naip_road.R).
 p5 <- off[off$point == 0.5, ]
 w  <- ext(p5$x - 20, p5$x + 20, p5$y - 15, p5$y + 15)
 mw <- crop(mo, w)
-# the direction of the line at the 50% point, as session 25's tools/make_terrain.R measured it
+nw <- crop(rast(dpath("data/drone/naip_2025_pennell.tif")), w)
 ln <- st_cast(st_intersection(pen, st_as_sfc(st_bbox(ext(mo) - 10, crs = st_crs(rd)))), "LINESTRING")[1]
 q0 <- st_coordinates(st_line_sample(ln, sample = 0.5))[1, 1:2]
 q1 <- st_coordinates(st_line_sample(ln, sample = 0.51))[1, 1:2]
 tv <- (q1 - q0) / sqrt(sum((q1 - q0)^2)); nv <- c(-tv[2], tv[1])     # unit normal, to the left (NW) of the line
 cl <- rbind(q0 - 40 * tv, q0 + 40 * tv) + rep(1, 2) %o% (p5$offset_to_centre_m * nv)   # the measured centre line
-fig("f15_road.png", 6.6, 5.2, ps = 15)
-par(mar = c(0.2, 0.2, 0.2, 0.2))
-plot.new(); plot.window(c(w$xmin, w$xmax), c(w$ymin, w$ymax), asp = 1, xaxs = "i", yaxs = "i")
-rgbimg(mw)
-op <- par(xpd = FALSE)
-plot(st_geometry(pen), add = TRUE, col = "white", lwd = 6); plot(st_geometry(pen), add = TRUE, col = red, lwd = 3.2)
-lines(cl, col = "white", lwd = 3, lty = 2)
-par(op)
-a1 <- q0 + 0.25 * nv; a2 <- q0 + (p5$offset_to_centre_m - 0.25) * nv
-arrows(a1[1], a1[2], a2[1], a2[2], code = 3, length = 0.09, angle = 25, lwd = 4.5, col = "white")
-arrows(a1[1], a1[2], a2[1], a2[2], code = 3, length = 0.09, angle = 25, lwd = 2.2, col = ink)
-am <- q0 + 0.5 * p5$offset_to_centre_m * nv + 1.2 * tv
-halo(am[1], am[2], paste0(sprintf("%.1f", p5$offset_to_centre_m), " m"), adj = c(0, 0.5), font = 2, cex = 1.2)
 ang <- atan2(tv[2], tv[1]) * 180 / pi
-t1 <- q0 + 11 * tv - 1.6 * nv; t2 <- q0 - 9 * tv + (p5$offset_to_centre_m + 1.6) * nv
-halo(t1[1], t1[2], "Census (TIGER) line", srt = ang, font = 2, col = red, adj = c(0.5, 1))
-halo(t2[1], t2[2], "Road centre in the image", srt = ang, font = 2, adj = c(0.5, 0))
-rect(w$xmax - 7, w$ymin + 1.2, w$xmax - 2, w$ymin + 1.6, col = "white", border = NA)
-halo(w$xmax - 4.5, w$ymin + 2.0, "5 m", font = 2, adj = c(0.5, 0))
-rect(w$xmin, w$ymin, w$xmax, w$ymax, border = rule)
+road_panel <- function(img, letter, title, drone) {
+  plot.new(); plot.window(c(w$xmin, w$xmax), c(w$ymin, w$ymax), asp = 1, xaxs = "i", yaxs = "i")
+  rgbimg(img, as.vector(w))
+  op <- par(xpd = FALSE)
+  plot(st_geometry(pen), add = TRUE, col = "white", lwd = 6); plot(st_geometry(pen), add = TRUE, col = red, lwd = 3.2)
+  if (drone) lines(cl, col = "white", lwd = 3, lty = 2)
+  par(op)
+  t1 <- q0 + 9 * tv - 1.6 * nv
+  halo(t1[1], t1[2], "Census (TIGER) line", srt = ang, font = 2, col = red, adj = c(0.5, 1))
+  if (drone) {
+    a1 <- q0 + 0.25 * nv; a2 <- q0 + (p5$offset_to_centre_m - 0.25) * nv
+    arrows(a1[1], a1[2], a2[1], a2[2], code = 3, length = 0.09, angle = 25, lwd = 4.5, col = "white")
+    arrows(a1[1], a1[2], a2[1], a2[2], code = 3, length = 0.09, angle = 25, lwd = 2.2, col = ink)
+    am <- q0 + 0.5 * p5$offset_to_centre_m * nv + 1.2 * tv
+    halo(am[1], am[2], paste0(sprintf("%.1f", p5$offset_to_centre_m), " m"), adj = c(0, 0.5), font = 2, cex = 1.2)
+    t2 <- q0 - 9 * tv + (p5$offset_to_centre_m + 1.6) * nv
+    halo(t2[1], t2[2], "Road centre", srt = ang, font = 2, adj = c(0.5, 0))
+  }
+  rect(w$xmax - 7, w$ymin + 1.2, w$xmax - 2, w$ymin + 1.6, col = "white", border = NA)
+  halo(w$xmax - 4.5, w$ymin + 2.0, "5 m", font = 2, adj = c(0.5, 0))
+  rect(w$xmin, w$ymin, w$xmax, w$ymax, border = rule)
+  ptitle(letter, title)
+}
+fig("f15_road.png", 11.6, 4.75, ps = 15)
+layout(matrix(1:2, 1)); par(cex = 1)
+par(mar = c(0.2, 0.4, 1.9, 0.4))
+road_panel(mw, "a", "Drone photo, 12 November 2024", TRUE)
+road_panel(nw, "b", "USDA aerial photo, 29 August 2025", FALSE)
 dev.off()
 cat("  f15: offsets", off$offset_to_centre_m, "; widths", off$width_m, "; window centre", p5$x, p5$y, "\n")
 # ==== END BLOCK ====
 
-# ==== BLOCK: f01_platforms DEPS: mosaic_data,s2_data ====
-# Cameras on a drone, a plane and a satellite (slide 6), three panels at the same printed size:
-# a. 10 m of the corn trial at 4.1 cm; b. 200 m around the Arts Quad on the 2019 aerial photo (0.6 m);
-# c. the same 200 m in our image of 15 August 2024 (20 m cells, cut to the photo's square, so edge cells are partial).
-suppressPackageStartupMessages(library(png))
-naip <- readPNG("../../_planning/session26_tests/fig/naip_usgs_artsquad.png")
-aq   <- utm(-76.4855, 42.4489)[1, ]                                    # the Arts Quad point of the prep test
-sqa  <- c(aq[1] - 100, aq[2] - 100, aq[1] + 100, aq[2] + 100)          # the photo's 200 m square, UTM 18N
-s2c  <- crop(tc, ext(sqa[1], sqa[3], sqa[2], sqa[4]), snap = "out")
-fig("f01_platforms.png", 8.4, 3.45, ps = 12)
-layout(matrix(1:3, 1)); par(cex = 1)
-ttl <- c("4.1 cm pixels from a drone", "0.6 m pixels from a plane", "20 m pixels from a satellite")
-gnd <- c("A corn trial, 10 m across", "Arts Quad, NAIP 2019, 200 m", "Arts Quad, Sentinel-2 2024, 200 m")
-for (k in 1:3) {
-  par(mar = c(1.7, 0.5, 1.9, 0.5))
-  if (k == 1) {
-    plot.new(); plot.window(c(sq$xmin, sq$xmax), c(sq$ymin, sq$ymax), asp = 1, xaxs = "i", yaxs = "i")
-    rgbimg(crop(mo, sq)); u <- par("usr")
-    sbar(u[1] + 0.06 * 10, u[3] + 0.06 * 10, 2, "2 m")
-  } else {
-    plot.new(); plot.window(sqa[c(1, 3)], sqa[c(2, 4)], asp = 1, xaxs = "i", yaxs = "i"); u <- par("usr")
-    op <- par(xpd = FALSE)
-    if (k == 2) rasterImage(naip, sqa[1], sqa[2], sqa[3], sqa[4], interpolate = FALSE)
-    else {
-      rgbstretch(s2c, tc_lo, tc_hi)
-      ec <- as.vector(ext(s2c)); abline(v = seq(ec[1], ec[2], 20), h = seq(ec[3], ec[4], 20), col = adjustcolor("white", 0.35), lwd = 0.6)
-    }
-    par(op)
-    sbar(sqa[1] + 12, sqa[2] + 12, 50, "50 m")
+# ==== BLOCK: f01_zoom DEPS: mosaic_data ====
+# Pixel size depends on camera and height (slide 6): one corn field near Lenoir, North Carolina, from a satellite, a
+# plane and a drone. Four squares around the same point, each 10 times narrower than the one before:
+# a. 4 km of Sentinel-2 (16 November 2024, 10 m); b. 400 m of USDA's aerial photo (29 August 2025, 0.3 m);
+# c. 40 m of the drone photo (12 November 2024, 4.1 cm); d. 4 m of the drone photo, where single pixels show.
+# Inputs from tools/fetch_zoom.R. NAD83 and WGS 84 numbers are drawn as the same (about 1 m apart here).
+zc  <- c(453175, 3975765)                                             # in the standing corn
+zsq <- function(half) ext(zc[1] - half, zc[1] + half, zc[2] - half, zc[2] + half)
+zs2 <- crop(rast(dpath("data/zoom/s2_tci_20241116_lenoir.tif")), zsq(2000))
+zna <- crop(rast(dpath("data/zoom/naip_2025_lenoir.tif")), zsq(200))
+zd40 <- crop(mo, zsq(20)); zd4 <- crop(mo, zsq(2))
+fig("f01_zoom.png", 11.2, 3.35, ps = 13)
+layout(matrix(1:4, 1)); par(cex = 1)
+pan <- list(list(r = zs2, h = 2000, t = "Satellite, 10 m pixels", s = "4 km across", sb = c(1000, "1 km")),
+            list(r = zna, h = 200,  t = "Plane, 0.3 m pixels",   s = "400 m across", sb = c(100, "100 m")),
+            list(r = zd40, h = 20,  t = "Drone, 4.1 cm pixels",  s = "40 m across",  sb = c(10, "10 m")),
+            list(r = zd4, h = 2,    t = "Drone, 4.1 cm pixels",  s = "4 m across",   sb = c(1, "1 m")))
+for (k in 1:4) {
+  p <- pan[[k]]; e <- zsq(p$h)
+  par(mar = c(1.6, 0.45, 1.9, 0.45))
+  plot.new(); plot.window(c(e$xmin, e$xmax), c(e$ymin, e$ymax), asp = 1, xaxs = "i", yaxs = "i")
+  rgbimg(p$r)
+  if (k < 4) {                                                          # the next panel's square, 10 times narrower
+    nb <- zsq(p$h / 10)
+    rect(nb$xmin, nb$ymin, nb$xmax, nb$ymax, border = "white", lwd = 4.5)
+    rect(nb$xmin, nb$ymin, nb$xmax, nb$ymax, border = red, lwd = 2.2)
   }
-  rect(u[1], u[3], u[2], u[4], border = rule)
-  ptitle(letters[k], ttl[k], cex = 1.0)
-  mtext(gnd[k], side = 1, line = 0.55, cex = 1)
+  sbar(e$xmin + 0.07 * 2 * p$h, e$ymin + 0.07 * 2 * p$h, as.numeric(p$sb[1]), p$sb[2])
+  rect(e$xmin, e$ymin, e$xmax, e$ymax, border = rule)
+  ptitle(letters[k], p$t, cex = 1.0)
+  mtext(p$s, side = 1, line = 0.45, cex = 1)
 }
 dev.off()
-cat("  f01: drone square", ncol(crop(mo, sq)), "px; photo", dim(naip)[1:2], "px; satellite cells cut", ncol(s2c), "x", nrow(s2c), "\n")
+cat("  f01_zoom: cells", ncol(zs2), ncol(zna), ncol(zd40), ncol(zd4), "\n")
+# ==== END BLOCK ====
+
+# ==== BLOCK: zoom_viewer DEPS: f01_zoom ====
+# The images of the zoom viewer (figures/26-satellite-local/zoom.html, slide 6): the same corn field from Sentinel-2
+# (10 m, 4 km square), USDA's aerial photo (0.3 m, 600 m square), the whole drone photo (shrunk to 0.25 m, transparent
+# outside the flight) and 40 m of the drone photo at its full 4.1 cm. Positions are printed in metres from the
+# north-west corner of the satellite square, for the LAYERS table in zoom.html.
+suppressPackageStartupMessages({library(jpeg); library(png)})
+zdir <- file.path(out, "zoom"); dir.create(zdir, showWarnings = FALSE)
+arr <- function(r, alpha = FALSE) {                                    # a 0-255 RGB raster to a 0-1 array
+  a <- array(NA_real_, c(nrow(r), ncol(r), 3 + alpha))
+  for (b in 1:3) a[, , b] <- matrix(values(r[[b]]), nrow(r), ncol(r), byrow = TRUE) / 255
+  if (alpha) { ok <- !is.na(a[, , 1]) & (a[, , 1] + a[, , 2] + a[, , 3]) > 0; a[, , 4] <- ok * 1 }
+  a[is.na(a)] <- 0; a
+}
+X0 <- zc[1] - 2000; Y0 <- zc[2] + 2000
+pos <- function(r) round(c(left = xmin(r) - X0, top = Y0 - ymax(r), width = xmax(r) - xmin(r), height = ymax(r) - ymin(r)), 2)
+na6  <- rast(dpath("data/zoom/naip_2025_lenoir.tif"))
+mo25 <- aggregate(mo, 6, "mean")                                       # 4.1 cm x 6 = 25 cm
+mo25 <- mask(mo25, aggregate(sum(mo) == 0, 6, "max"), maskvalues = 1)  # transparent where any pixel is outside the flight
+writeJPEG(arr(zs2), file.path(zdir, "s2.jpg"), quality = 0.92)
+writeJPEG(arr(na6), file.path(zdir, "naip.jpg"), quality = 0.85)
+writePNG(arr(mo25, alpha = TRUE), file.path(zdir, "drone_field.png"))
+writeJPEG(arr(zd40), file.path(zdir, "drone_detail.jpg"), quality = 0.9)
+for (nm in c("s2", "naip", "drone_field", "drone_detail")) {
+  r <- switch(nm, s2 = zs2, naip = na6, drone_field = mo25, drone_detail = zd40)
+  cat("  ", nm, ": px", ncol(r), "x", nrow(r), "; metres", paste(names(pos(r)), pos(r), collapse = ", "), "\n")
+}
+cat("  files (MB):", round(file.size(list.files(zdir, full.names = TRUE)) / 1e6, 2), "\n")
 # ==== END BLOCK ====
 
 # ==== BLOCK: f02_cloudy_radar DEPS: s2_data ====
-# Cayuga Lake on a cloudy day (slide 7): a. the camera's true colour of 30 August 2024, almost all cloud;
-# b. radar of 1 September 2024 (VV, dB), the lakes dark. Also f02_camera_only.png, the camera half alone (slide 4).
-tci <- rast(dpath("data/sentinel2/s2_tci_20240830_cayuga.tif"))
-tci3 <- aggregate(tci, 3, "mean")                                       # 30 m, enough for the printed size
-vv  <- rast(dpath("data/sentinel1/s1_vv_db_20240901_cayuga_20m.tif")) / 10   # stored as dB x 10
+# Cloud hides the ground from cameras (slide 8), both on 18 December 2024: a. the camera's true colour at 11 am, all
+# cloud; b. radar at 6 pm (VV, dB), the lakes dark. Also f02_camera_only.png, the camera half alone (slide 4).
+tci <- rast(dpath("data/sentinel2/s2_tci_20241218_cayuga.tif"))
+tci3 <- aggregate(tci, 2, "mean")                                       # 40 m, enough for the printed size
+vv  <- rast(dpath("data/sentinel1/s1_vv_db_20241218_cayuga_20m.tif")) / 10   # stored as dB x 10
 vv2 <- aggregate(vv, 2, "mean")
 scl30 <- NULL
 camera_panel <- function(letter) {
@@ -380,7 +420,7 @@ camera_panel <- function(letter) {
   rasterImage(as.raster(matrix(col, nrow(tci3), ncol(tci3), byrow = TRUE)), eb[1], eb[3], eb[2], eb[4], interpolate = FALSE)
   rect(eb[1], eb[3], eb[2], eb[4], border = "#8C8C8C", lwd = 2.2)
   halo(mean(eb[1:2]), mean(eb[3:4]) + 4000, "Cloud", font = 2, cex = 1.5, col = ink)
-  ptitle(letter, "Camera, 30 August 2024")
+  ptitle(letter, "Camera, 11 am")
 }
 fig("f02_cloudy_radar.png", 5.8, 5.4, ps = 12)
 layout(matrix(1:2, 1)); par(cex = 1)
@@ -397,7 +437,7 @@ for (p in c("Ithaca", "Auburn")) {
 halo(pxy["Ithaca", 1] - 900, pxy["Ithaca", 2] + 1300, "Ithaca", adj = c(1, 0.5), font = 2)
 halo(pxy["Auburn", 1] - 900, pxy["Auburn", 2] - 1000, "Auburn", adj = c(1, 0.5), font = 2)
 sbar(eb[1] + 1500, eb[3] + 1500, 10000, "10 km")
-ptitle("b", "Radar, 1 September 2024")
+ptitle("b", "Radar, 6 pm")
 dev.off()
 fig("f02_camera_only.png", 2.6, 5.3, ps = 12)
 par(mar = c(0.3, 0.5, 1.9, 0.5))
@@ -407,22 +447,24 @@ cat("  f02: camera cells", ncol(tci), "x", nrow(tci), "; radar dB range", round(
 # ==== END BLOCK ====
 
 # ==== BLOCK: f03_bands ====
-# What a band records (slide 8): a wavelength axis from 400 to 1,700 nm, the visible range in its colours,
-# the drone camera's three bands above the axis and Sentinel-2's five bands of our file below it.
+# Cameras and light wavelengths (slide 8): a wavelength axis from 200 to 1,700 nm, ultraviolet and the visible range
+# in its colours, the corn-field drone photo's three bands above the axis and Sentinel-2's five bands of our file below.
 # Sentinel-2 centres and widths (nm) are Sentinel-2A's, from ESA's band table.
 s2b <- data.frame(band = c("B02", "B03", "B04", "B8A", "B11"), name = c("blue", "green", "red", "near-infrared", "shortwave infrared"),
                   c = c(490, 560, 665, 865, 1610), w = c(66, 36, 31, 21, 91))
 fig("f03_bands.png", 9.6, 3.7, ps = 13)
 par(mar = c(3.0, 0.6, 0.3, 0.6))
-plot.new(); plot.window(c(380, 1720), c(-3.6, 1.35), xaxs = "i", yaxs = "i")
+plot.new(); plot.window(c(180, 1720), c(-3.6, 1.35), xaxs = "i", yaxs = "i")
 # the visible range, shaded in its colours
 wl <- seq(400, 700, 2)
 hue <- approx(c(400, 440, 490, 510, 580, 645, 700), c(0.75, 0.66, 0.5, 0.33, 0.16, 0, 0), wl)$y
 rect(wl - 1, -0.25, wl + 1, 0.25, col = hsv(hue, 0.85, 0.95), border = NA)
 rect(700, -0.25, 1700, 0.25, col = "#E9E6E0", border = NA)
-rect(400, -0.25, 1700, 0.25, border = rule)
-axis(1, at = seq(400, 1700, 100), labels = c(fmt(seq(400, 1700, 100))), pos = -3.6, col = rule, col.ticks = ink, mgp = c(2, 0.6, 0))
+rect(200, -0.25, 400, 0.25, col = "#DCD3EC", border = NA)                 # ultraviolet
+rect(200, -0.25, 1700, 0.25, border = rule)
+axis(1, at = seq(200, 1700, 100), labels = c(fmt(seq(200, 1700, 100))), pos = -3.6, col = rule, col.ticks = ink, mgp = c(2, 0.6, 0))
 mtext("Wavelength, nm (billionths of a metre)", side = 1, line = 1.9)
+text(300, 0, "Ultraviolet", font = 2, cex = 0.95)
 text(550, 0, "What our eyes see", font = 2, cex = 0.95)
 text(1000, 0, "Near-infrared", font = 2, cex = 0.95)
 text(1450, 0, "Shortwave infrared", font = 2, cex = 0.95)
@@ -430,7 +472,7 @@ text(1450, 0, "Shortwave infrared", font = 2, cex = 0.95)
 dr <- data.frame(lo = c(400, 500, 600), hi = c(500, 600, 700), col = c("#3B6FD8", "#3BA74A", "#D8433B"), name = c("blue", "green", "red"))
 rect(dr$lo + 4, 0.55, dr$hi - 4, 1.25, col = adjustcolor(dr$col, 0.85), border = NA)
 text((dr$lo + dr$hi) / 2, 0.9, dr$name, col = "white", font = 2, cex = 0.95)
-text(720, 0.9, "Drone camera: three bands", adj = c(0, 0.5), font = 2)
+text(720, 0.9, "Corn-field drone photo: 3 bands", adj = c(0, 0.5), font = 2)
 # Sentinel-2 below
 bc <- c("#3B6FD8", "#3BA74A", "#D8433B", "#7A2E2E", "#5A5A5A")
 rect(s2b$c - s2b$w / 2, -1.25, s2b$c + s2b$w / 2, -0.55, col = bc, border = NA)
@@ -438,9 +480,113 @@ segments(s2b$c, -1.3, s2b$c, -1.55, col = ink)
 lx <- c(470, 575, 680, 865, 1590); ly <- c(-1.65, -2.75, -1.65, -1.65, -1.65)
 text(lx, ly, paste0(s2b$band, " ", s2b$name, "\n", fmt(s2b$c), " nm"), cex = 0.95, adj = c(0.5, 1))
 segments(560, -1.55, 575, -2.7, col = ink)
-text(1150, -0.9, "Sentinel-2: our file's five bands", font = 2)
+text(1000, -0.9, "Sentinel-2: 5 of its 13 bands", font = 2, adj = c(0, 0.5))
 dev.off()
 cat("  f03: Sentinel-2 centres", s2b$c, "\n")
+# ==== END BLOCK ====
+
+# ==== BLOCK: f04_spectrum ====
+# Sensors along the electromagnetic spectrum (slide 10): one log-scale strip from 100 nm to 1 m, passive sensors above
+# it and active sensors below, each at the wavelengths it records. Ranges from the mission pages cited on the page.
+L10 <- function(m) log10(m)
+nm <- 1e-9; um <- 1e-6; cm <- 1e-2
+fig("f04_spectrum.png", 11.2, 4.5, ps = 13)
+par(mar = c(3.0, 0.6, 0.4, 0.6))
+plot.new(); plot.window(c(-7.3, 0.12), c(-2.6, 2.75), xaxs = "i", yaxs = "i")
+reg <- data.frame(lo = c(100 * nm, 400 * nm, 700 * nm, 1e-3), hi = c(400 * nm, 700 * nm, 1e-3, 1),
+                  col = c("#DCD3EC", NA, "#E9E6E0", "#DCE8F2"),
+                  lab = c("Ultraviolet", "", "Infrared", "Microwaves and radio waves"))
+for (k in c(1, 3, 4)) rect(L10(reg$lo[k]), -0.3, L10(reg$hi[k]), 0.3, col = reg$col[k], border = NA)
+wl <- seq(400, 700, 2) * nm
+hue <- approx(c(400, 440, 490, 510, 580, 645, 700), c(0.75, 0.66, 0.5, 0.33, 0.16, 0, 0), wl / nm)$y
+rect(L10(wl), -0.3, L10(wl + 2 * nm), 0.3, col = hsv(hue, 0.85, 0.95), border = NA)
+rect(-7, -0.3, 0, 0.3, border = rule)
+text((L10(reg$lo) + L10(reg$hi))[c(1, 3, 4)] / 2, 0, reg$lab[c(1, 3, 4)], font = 2, cex = 0.95)
+text(L10(530 * nm), -0.3, "Visible", font = 2, cex = 0.95, pos = 1, offset = 0.3)
+at <- c(100 * nm, um, 10 * um, 100 * um, 1e-3, cm, 10 * cm, 1)
+axis(1, at = L10(at), labels = c("100 nm", "1 µm", "10 µm", "100 µm", "1 mm", "1 cm", "10 cm", "1 m"),
+     pos = -2.6, col = rule, col.ticks = ink, mgp = c(2, 0.6, 0))
+mtext("Wavelength (log scale: each step is 10 times longer)", side = 1, line = 1.9)
+# a sensor: a bar over its range (or a short bar at one wavelength) and its name
+sensor <- function(lo, hi, y, lab, col, side = 4) {
+  x0 <- L10(lo); x1 <- max(L10(hi), x0 + 0.06)
+  rect(x0, y - 0.13, x1, y + 0.13, col = col, border = NA)
+  if (side == 4) text(x1 + 0.06, y, lab, adj = c(0, 0.5), cex = 0.95) else text(x0 - 0.06, y, lab, adj = c(1, 0.5), cex = 0.95)
+}
+pas <- "#2E6E9E"; act <- "#C0392B"
+text(-7, 2.5, "Passive: record sunlight, heat or faint microwaves", adj = c(0, 0.5), font = 2, col = pas)
+sensor(270 * nm, 500 * nm, 0.75, "Ozone and NO₂ sensor (Sentinel-5P)", pas)
+sensor(400 * nm, 700 * nm, 1.15, "Drone camera", pas)
+sensor(443 * nm, 2190 * nm, 1.55, "Sentinel-2 camera", pas)
+sensor(10.6 * um, 12.51 * um, 1.95, "Thermal camera (Landsat)", pas)
+sensor(15 * cm, 30 * cm, 0.75, "Soil moisture (SMAP)", pas, side = 2)
+sensor(1064 * nm, 1064 * nm, -0.95, "LiDAR laser", act)
+sensor(5.55 * cm, 5.55 * cm, -0.95, "Radar (Sentinel-1)", act, side = 2)
+sensor(10 * cm, 11.1 * cm, -1.35, "Weather radar", act, side = 2)
+text(-7, -1.35, "Active: send their own signal", adj = c(0, 0.5), font = 2, col = act)
+# what cloud does
+segments(L10(100 * nm), -1.95, L10(20 * um), -1.95, col = grey, lwd = 1.5)
+text(L10(1.4 * um), -1.95, "Cloud blocks these", col = grey, cex = 0.95, pos = 1, offset = 0.3)
+segments(L10(cm), -1.95, 0, -1.95, col = grey, lwd = 1.5)
+text(L10(0.1), -1.95, "These pass through cloud", col = grey, cex = 0.95, pos = 1, offset = 0.3)
+dev.off()
+# ==== END BLOCK ====
+
+# ==== BLOCK: f17_classical ====
+# Classical error flattens the slope (part 6): a simulation. 1,500 draws of x ~ N(0, 1) and y = x + N(0, 0.5^2).
+# a. y measured with extra noise of sd 1: the fitted slope stays near 1. b. x measured with noise of sd 1: the slope
+# shrinks toward var(x) / (var(x) + var(noise)) = 0.5.
+set.seed(26)
+n <- 1500; x <- rnorm(n); y <- x + rnorm(n, 0, 0.5)
+ym <- y + rnorm(n); xm <- x + rnorm(n)
+b_a <- unname(coef(lm(ym ~ x))[2]); b_b <- unname(coef(lm(y ~ xm))[2])
+fig("f17_classical.png", 9.0, 3.9, ps = 13)
+layout(matrix(1:2, 1)); par(cex = 1)
+pnl <- function(xx, yy, b, letter, ttl, xl, yl) {
+  par(mar = c(3.2, 3.2, 2.0, 0.6), mgp = c(2, 0.6, 0))
+  plot(xx, yy, pch = 16, cex = 0.4, col = adjustcolor(grey, 0.35), xlim = c(-4, 4), ylim = c(-4.5, 4.5),
+       xlab = xl, ylab = yl, axes = FALSE)
+  axis(1, col = rule); axis(2, col = rule, las = 1); box(col = rule)
+  abline(0, 1, lty = 2, lwd = 2, col = ink)
+  abline(lm(yy ~ xx), lwd = 3, col = red)
+  legend("topleft", c("True slope, 1", paste0("Fitted slope, ", sprintf("%.2f", b))), lty = c(2, 1), lwd = c(2, 3),
+         col = c(ink, red), bty = "n", cex = 0.95)
+  ptitle(letter, ttl, cex = 1.0)
+}
+pnl(x, ym, b_a, "a", "Noise in the outcome", "x, measured exactly", "y, measured with noise")
+pnl(xm, y, b_b, "b", "Noise in the explanatory variable", "x, measured with noise", "y, measured exactly")
+dev.off()
+cat("  f17: slopes", round(b_a, 2), round(b_b, 2), "\n")
+# ==== END BLOCK ====
+
+# ==== BLOCK: f09b_missions ====
+# Image sources since 1972 (end of part 3): each source as a bar from its first year to today, public in blue and
+# commercial in orange, with its pixel size and how often it passes. Facts from the pages cited on the slide's page.
+ms <- data.frame(
+  name = c("Landsat", "MODIS", "Aerial photos (NAIP), planes", "VIIRS lights at night", "Sentinel-1 radar",
+           "Sentinel-2", "PlanetScope", "WorldView-3"),
+  start = c(1972, 2000, 2003, 2012, 2014, 2015, 2014, 2014),
+  pub = c(TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, FALSE, FALSE),
+  txt = c("30 m, every 8 days; free since 2008", "250 m to 1 km, every 1 to 2 days",
+          "0.6 m, every 3 years or less; US only", "About 500 m, every night",
+          "10 m, sees through cloud", "10 to 60 m, every 5 days", "3 m, near-daily since 2017",
+          "0.31 m, on request"))
+ms <- ms[order(ms$start, -ms$pub), ]
+fig("f09b_missions.png", 11.2, 4.1, ps = 13)
+par(mar = c(2.4, 0.4, 0.4, 0.4))
+plot.new(); plot.window(c(1932, 2080), c(nrow(ms) + 0.6, 0.2), xaxs = "i", yaxs = "i")
+abline(v = seq(1970, 2020, 10), col = light, lwd = 1)
+for (k in seq_len(nrow(ms))) {
+  cl <- if (ms$pub[k]) "#2E6E9E" else "#D9822B"
+  rect(ms$start[k], k - 0.32, 2026, k + 0.32, col = cl, border = NA)
+  text(1968, k, ms$name[k], adj = c(1, 0.5), font = 2)
+  text(2028, k, ms$txt[k], adj = c(0, 0.5), cex = 0.95)
+  text(ms$start[k] + 0.6, k, ms$start[k], adj = c(0, 0.5), col = "white", font = 2, cex = 0.85)
+}
+axis(1, at = seq(1970, 2020, 10), col = rule, col.ticks = ink, mgp = c(2, 0.5, 0), pos = nrow(ms) + 0.6)
+legend(1933, nrow(ms) + 0.45, c("Public, free", "Commercial, paid"), fill = c("#2E6E9E", "#D9822B"), border = NA,
+       bty = "n", cex = 0.95, yjust = 1)
+dev.off()
 # ==== END BLOCK ====
 
 # ==== BLOCK: f04_box DEPS: s2_data ====
@@ -623,6 +769,31 @@ text(src$px, src$days, src$name, pos = src$pos, font = 2, offset = 0.7)
 points(0.041, 4000, pch = 21, bg = acc, col = "white", cex = 1.8, lwd = 1.2)
 text(0.041, 4000, "Drone (our corn trial)", pos = 4, font = 2, offset = 0.7)
 dev.off()
+# ==== END BLOCK ====
+
+# ==== BLOCK: water_viewer DEPS: water10 ====
+# The images of the water viewer (figures/26-satellite-local/water.html, slide "406 water bodies in 10 m cells"):
+# our Sentinel-2 image in true colour (20 m) and ESA's water on 10 m cells, each water body in its own colour and
+# Cayuga Lake in blue, transparent elsewhere. Positions in metres from the north-west corner of our image.
+suppressPackageStartupMessages({library(jpeg); library(png)})
+wdir <- file.path(out, "water"); dir.create(wdir, showWarnings = FALSE)
+st <- function(b, lo, hi) pmin(pmax((b - lo) / (hi - lo), 0), 1)
+ph <- array(0, c(nrow(tc), ncol(tc), 3))
+for (k in 1:3) ph[, , k] <- matrix(st(values(tc[[k]]), tc_lo[k], tc_hi[k]), nrow(tc), ncol(tc), byrow = TRUE)
+ph[is.na(ph)] <- 1
+writeJPEG(ph, file.path(wdir, "photo.jpg"), quality = 0.88)
+v   <- values(p10, mat = FALSE)
+ids <- sort(unique(v[!is.na(v)]))
+set.seed(3); pal <- sample(hcl.colors(24, "Dark 3"), length(ids), replace = TRUE)
+pal[ids == lake_id] <- col_water
+rgbv <- col2rgb(pal)[, match(v, ids)] / 255
+wa <- array(0, c(nrow(p10), ncol(p10), 4))
+for (k in 1:3) wa[, , k] <- matrix(ifelse(is.na(v), 0, rgbv[k, ]), nrow(p10), ncol(p10), byrow = TRUE)
+wa[, , 4] <- matrix(!is.na(v), nrow(p10), ncol(p10), byrow = TRUE) * 1
+writePNG(wa, file.path(wdir, "water.png"))
+cat("  water viewer: photo", ncol(tc), "x", nrow(tc), "; water", ncol(p10), "x", nrow(p10), "; box",
+    round(eb[2] - eb[1]), "x", round(eb[4] - eb[3]), "m; ponds square left/top", 355550 - eb[1], eb[4] - 4746750,
+    "; MB", round(file.size(file.path(wdir, c("photo.jpg", "water.png"))) / 1e6, 2), "\n")
 # ==== END BLOCK ====
 
 # ==== BLOCK: f10_water_patches DEPS: water10 ====

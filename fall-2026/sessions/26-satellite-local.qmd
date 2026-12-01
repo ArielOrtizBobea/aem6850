@@ -2,6 +2,11 @@
 title: "26 · Drone & satellite imagery"
 subtitle: "Tuesday, Dec 1, 2026"
 pagetitle: "AEM 6850 · 26 Drone & satellite imagery"
+resources:
+  - figures/26-satellite-local/zoom.html
+  - figures/26-satellite-local/zoom/*
+  - figures/26-satellite-local/water.html
+  - figures/26-satellite-local/water/*
 execute:
   echo: true
 format:
@@ -108,8 +113,8 @@ images at once.
 
 What we are going to do today
 
-1. **Passive and active sensors**\
-   [Cameras and radar · cloud · bands]{.topics}
+1. **What cameras record**\
+   [Passive sensors · pixel size · cloud · spectrum]{.topics}
 2. **Drone images**\
    [A corn field · larger cells]{.topics}
 3. **Satellite images in R**\
@@ -126,8 +131,8 @@ What we are going to do today
 :::
 
 [Today's code and data are in
-[26-satellite-local.zip](data/26-satellite-local.zip) (63 MB). We work with one camera image at a
-time. Radar and LiDAR, sensors that send their own signal, are left aside.]{.source}
+[26-satellite-local.zip](data/26-satellite-local.zip) (61 MB). We work with one camera image at a
+time. Sensors that send their own signal are left aside.]{.source}
 
 ::: {.notes}
 Clock: part 2 by minute 6, part 3 by minute 12, Exercise 1 from minute 20.5 to
@@ -135,14 +140,13 @@ Clock: part 2 by minute 6, part 3 by minute 12, Exercise 1 from minute 20.5 to
 part 7 by 50.5, Summary at 60.
 :::
 
-# 1 · Passive and active sensors {#part-sensors}
+# 1 · What cameras record {#part-sensors}
 
 ## Overview of part 1 {#overview-1}
 
 ::: {.slide-text}
 
-In this part we see what a camera records, and how it differs from radar and
-LiDAR.
+In this part we see what a camera records, and what cloud hides from it.
 
 :::
 
@@ -152,10 +156,12 @@ LiDAR.
 
 ::: {.dashes}
 
-- Passive and active sensors.
-- Cameras on drones, planes and satellites.
-- Cayuga Lake on a cloudy day.
-- What a band records.
+- Cameras are passive sensors.
+- One field from a satellite, a plane and a drone.
+- Pixel size depends on camera and height.
+- Cloud hides the ground from cameras.
+- Cameras and light wavelengths.
+- Sensors along the electromagnetic spectrum.
 
 :::
 
@@ -163,16 +169,16 @@ LiDAR.
 
 :::: {.column width="46%"}
 
-![](figures/26-satellite-local/f02_cloudy_radar.png){width="100%" fig-align="center"}
+![](figures/26-satellite-local/f01_zoom.png){width="100%" fig-align="center"}
 
-[Later in this part: Cayuga Lake under cloud. Left, the camera on Sentinel-2 on 30 August
-2024. Right, radar two days later.]{.source}
+[Later in this part: one corn field from a satellite, a plane and a drone. Each panel
+is 10 times closer than the one before.]{.source}
 
 ::::
 
 :::::
 
-## Passive and active sensors {#active-passive}
+## Cameras are passive sensors {#active-passive}
 
 ::::: {.columns}
 
@@ -180,14 +186,13 @@ LiDAR.
 
 ::: {.slide-text}
 
-Sensors on satellites work in two ways.
+Drone and satellite imagery here means photographs. A camera is a passive
+sensor that records sunlight the ground reflects.
 
-- A passive sensor records energy from the ground, such as reflected sunlight
-  or heat. A camera is a passive sensor.
-- An active sensor sends its own signal and times what comes back. Radar and
-  LiDAR are active sensors.
-- Radar works at night and through cloud.
-- Today we work with cameras.
+- Cameras on drones, planes and satellites all work this way.
+- A camera needs daylight and a clear sky.
+- An active sensor, such as radar or LiDAR, sends its own signal and times what
+  comes back.
 
 :::
 
@@ -213,39 +218,103 @@ names no instruments, so radar and LiDAR as active sensors are plain facts here.
 
 :::
 
-## Cameras on drones, planes and satellites {#platforms}
+## One field from a satellite, a plane and a drone {#zoom}
 
 ::: {.slide-text}
 
-Cameras fly on drones, planes and satellites. A pixel is one cell of an image.
-
-- A drone photographed one corn field in North Carolina at 4.1 cm.
-- A plane photographs the lower 48 states at least every 3 years for USDA's
-  aerial photos (NAIP), at 0.6 m.
-- The Sentinel-2 satellites photograph almost all the world's land about every
-  5 days, at 10 to 60 m.
+Each source shows the same corn field in finer detail. The buttons zoom from the
+satellite to the plane and the drone.
 
 :::
 
-![](figures/26-satellite-local/f01_platforms.png){.nostretch width="68%" fig-align="center"}
+<iframe src="figures/26-satellite-local/zoom.html" title="One corn field from a satellite, a plane and a drone" width="100%" height="405" style="border: 1px solid #bbbbbb;"></iframe>
 
-[Drone: NC State Extension via OpenAerialMap, CC BY 4.0. Photo: USGS, USDA, The
-National Map. Contains modified Copernicus Sentinel data (2024).]{.source}
+[Near Lenoir, North Carolina, in November 2024 (satellite, drone) and August 2025 (plane).
+[Open in its own tab](figures/26-satellite-local/zoom.html).]{.source}
 
 ::: {.content-visible unless-format="revealjs"}
 
-USDA is the US Department of Agriculture. NAIP is its National Agriculture
-Imagery Program.
+The same zoom as four still pictures, each 10 times closer than the one before:
 
-Panel a is a 10 m square of the corn trial. Panel b is a 200 m square around
-Cornell's Arts Quad on the aerial photo of 18 September 2019. Panel c is the
-same 200 m square in our Sentinel-2 image of 15 August 2024, in cells of 20 m.
-The three panels are printed at the same size, so only the ground in each pixel
-changes.
+![](figures/26-satellite-local/f01_zoom.png){width="100%" fig-align="center"}
+
+Contains modified Copernicus Sentinel data (2024). The aerial photo is USDA's
+National Agriculture Imagery Program (NAIP), public domain, from Microsoft's
+Planetary Computer. Drone photo: NC State Extension via OpenAerialMap, CC BY
+4.0. `tools/fetch_zoom.R` downloads the satellite image and the aerial photo.
+The aerial photo was taken in August, while the drone flew in November, so the
+corn looks green in one and brown in the other.
 
 :::
 
-## Cayuga Lake on a cloudy day {#cloudy}
+## Pixel size depends on camera and height {#platforms}
+
+::: {.slide-text}
+
+The ground in one pixel grows with the camera's height. A longer lens shrinks it.
+
+- In the US a drone may fly at most 122 m up. A small drone's 48-megapixel
+  camera and wide lens then give pixels of 2 to 4 cm.
+- Planes for USDA's aerial photos fly about 5 km up. Their cameras record about
+  20,000 pixels across, for pixels of 0.3 to 0.6 m.
+- Sentinel-2 flies 786 km up. Its mirror telescope records a line 290 km wide
+  at a time, in 10 m pixels.
+
+:::
+
+![](figures/26-satellite-local/f01_zoom.png){width="80%" fig-align="center"}
+
+[Ground pixel = pixel on the sensor × height ÷ focal length. The same corn field near Lenoir,
+North Carolina.]{.source}
+
+::: {.content-visible unless-format="revealjs"}
+
+**Drone.** The FAA's rule for small drones says "The altitude of the small
+unmanned aircraft cannot be higher than 400 feet above ground level"
+([14 CFR 107.51](https://www.ecfr.gov/current/title-14/part-107/section-107.51)).
+The corn-field drone is a small consumer model. DJI lists its camera as a
+1/1.3-inch sensor with 48 megapixels (8,064 by 6,048 pixels), or 12 megapixels
+in its default mode, behind a lens with an 82.1° field of view
+([DJI](https://www.dji.com/support/product/mini-3-pro)). At 120 m that view is
+about 170 m wide on the ground. Split into 8,064 pixels it gives about 2 cm,
+and into 4,032 pixels about 4 cm, close to our photo's 4.1 cm. The flight's
+record does not give its height.
+
+**Plane.** USDA's contractor flew NAIP in 2015 with a Leica ADS100 camera at
+"~16,500' AGL" (about 5 km) for 0.4 m pixels
+([USDA FSA](https://www.fsa.usda.gov/sites/default/files/documents/2015-lessons-learned%20%28Surdex%29%20%281%29.pdf)).
+One large frame camera, the Vexcel UltraCam Eagle, records 20,010 by 13,080
+pixels of 5.2 µm through an 80 mm lens
+([calibration report](https://www.lantmateriet.se/contentassets/df9cc63ba4bd4e83867c90155ffe9bc2/uce_501_2015-03-20.pdf)).
+At 4.6 km up, that camera's pixels cover 0.3 m.
+
+**Satellite.** Sentinel-2's instrument "uses a push-broom concept" and a
+"Three-Mirror Anastigmat (TMA) telescope", over a swath of 290 km
+([Copernicus](https://sentiwiki.copernicus.eu/web/s2-mission)). A push-broom
+sensor records one line across the swath at a time, and the satellite's motion
+adds the next line. 290 km in 10 m pixels is 29,000 pixels across.
+
+**The rule.** The width of ground in one pixel is the pixel's size on the
+sensor times the height, divided by the focal length
+([TU Graz flight-planning lecture](https://www.tugraz.at/fileadmin/user_upload/Institute/ICG/Documents/courses/cameradrones/2021/CD_Lecture_FlightPlanning.pdf)).
+Twice the height doubles it. A lens twice as long halves it.
+
+USDA is the US Department of Agriculture. NAIP is its National Agriculture
+Imagery Program. Planes photograph the lower 48 states for it at least every 3
+years. The Sentinel-2 satellites photograph almost all the world's land about
+every 5 days, from a mean altitude of 786 km
+([Copernicus](https://sentiwiki.copernicus.eu/web/s2-mission)).
+
+A satellite sits thousands of times higher than a drone. Its pixels are only a
+few hundred times wider, because its camera has a long telescope.
+
+Panel a is 4 km of the Sentinel-2 image of 16 November 2024. Panel b is 400 m of
+the aerial photo of 29 August 2025. Panels c and d are 40 m and 4 m of the drone
+photo of 12 November 2024. Each red square marks the next panel.
+
+:::
+
+## Cloud hides the ground from cameras {#cloudy}
 
 ::::: {.columns}
 
@@ -253,14 +322,14 @@ changes.
 
 ::: {.slide-text}
 
-On 30 August 2024 the camera saw almost only cloud over Cayuga Lake. Two days
-later, radar showed the lake's outline.
+A camera records sunlight reflected by the ground, so cloud blocks it. On a
+cloudy day the image shows only cloud.
 
-- Sentinel-2 carries a camera. The European Space Agency (ESA) marks about 99%
-  of the land and water around the lake as cloud that day.
-- Sentinel-1 carries a radar. Its radio waves pass through cloud.
-- Calm water reflects the radar signal away from the satellite, so the lakes
-  look dark.
+- On 18 December 2024 Sentinel-2 photographed Cayuga Lake at 11 am. The European
+  Space Agency (ESA) marks all of the image as cloud (a).
+- Each cloudy day leaves a gap in a series of camera images.
+- Radar sends its own radio waves, which pass through cloud. The same evening it
+  showed the lakes (b).
 
 :::
 
@@ -270,8 +339,9 @@ later, radar showed the lake's outline.
 
 ![](figures/26-satellite-local/f02_cloudy_radar.png){height="440px" fig-align="center"}
 
-[Contains modified Copernicus Sentinel data (2024). Terrain-corrected radar from
-Microsoft's Planetary Computer.]{.source}
+[Calm water reflects the radar signal away from the satellite, so the lakes look dark.
+Contains modified Copernicus Sentinel data (2024). Radar from Microsoft's Planetary
+Computer.]{.source}
 
 ::::
 
@@ -279,67 +349,131 @@ Microsoft's Planetary Computer.]{.source}
 
 ::: {.content-visible unless-format="revealjs"}
 
-ESA's class for each cell puts 98.6% of the image in its two cloud classes
-(8 and 9) on 30 August, and 98.9% with thin, high cloud (class 10). On why calm
+ESA's class for each cell puts 97.1% of the image in its two cloud classes
+(8 and 9) on 18 December, and the other 2.9% in thin, high cloud (class 10). On why calm
 water looks dark, see NASA Earthdata's page on
 [reading radar images](https://earthdata.nasa.gov/learn/earth-observation-data-basics/sar/image-interpretation).
 
 I downloaded the camera image from the Earth Search catalog, which needs no
 account. The radar image comes from Microsoft's Planetary Computer (collection
-`sentinel-1-rtc`, 1 September 2024), and I put it on our 20 m cells. That
+`sentinel-1-rtc`, 18 December 2024), and I put it on our 20 m cells. That
 collection's catalog record says it needs an account, yet the search and the
 download worked without one. The collection `sentinel-1-grd` has no such flag
-and has an image of 20 August 2024. Both downloads need the network, so they do
-not run here. The camera image came from this code:
+and holds the same pass. Both downloads need the network, so they do not run
+here. The camera image came from this code:
 
 ```{r}
 #| label: fetch-cloudy
 #| eval: false
 #| purl: false
 #| filename: "R Console, in the 26-satellite-local folder; needs the network and the rstac package"
-it  <- (stac("https://earth-search.aws.element84.com/v1") |>
-          stac_search(collections = "sentinel-2-l2a", ids = "S2A_18TUN_20240830_0_L2A") |>
-          get_request())$features[[1]]
+fs  <- (stac("https://earth-search.aws.element84.com/v1") |>
+          stac_search(collections = "sentinel-2-l2a", bbox = c(-76.80, 42.43, -76.45, 42.95),
+                      datetime = "2024-12-18T00:00:00Z/2024-12-18T23:59:59Z") |>
+          get_request())$features
+it  <- fs[[which(sapply(fs, function(f) f$id) == "S2C_18TUN_20241218_2_L2A")]]
 tci <- rast(paste0("/vsicurl/", it$assets$visual$href))      # true colour, read over the web
 box <- vect(ext(-76.80, -76.45, 42.43, 42.95), crs = "EPSG:4326")
-tci <- crop(tci, project(box, crs(tci)), snap = "out")
-writeRaster(tci, "data/sentinel2/s2_tci_20240830_cayuga.tif", datatype = "INT1U")
+tci <- crop(tci, project(box, crs(tci)), snap = "out", datatype = "INT2U")
+tci <- clamp(round(aggregate(tci, 2, fun = "mean")), upper = 254)   # 20 m; 255 means no data in 8 bits
+writeRaster(tci, "data/sentinel2/s2_tci_20241218_cayuga.tif", datatype = "INT1U")
 ```
 
 `code/1_sensors.R` in the project draws the two images of the cloudy day.
 
 :::
 
-## What a band records {#bands}
+## Cameras and light wavelengths {#bands}
 
 ::: {.slide-text}
 
-A camera records light in separate bands.
+A camera records light in bands. A band is one range of wavelengths.
 
-- A band is one range of wavelengths. The image stores one layer per band.
-- Wavelength is measured in nanometres (nm), billionths of a metre. Our eyes see
-  about 400 to 700 nm.
-- Sentinel-2 adds near-infrared and shortwave infrared, which our eyes cannot
-  see.
-- Other sensors record heat the ground gives off, or lights from towns after
-  dark.
+- Our eyes see wavelengths of about 400 to 700 nanometres (nm).
+- The corn-field drone photo has three broad bands: blue, green and red.
+  Sentinel-2 measures narrower bands, each on its own detector, and adds
+  infrared.
+- The bands depend on the camera. A drone can also carry a near-infrared or a
+  thermal camera.
+- Air scatters ultraviolet light, below 400 nm. Cameras that photograph the
+  ground skip it. Satellites that measure ozone in the air record it.
 
 :::
 
-![](figures/26-satellite-local/f03_bands.png){.nostretch width="74%" fig-align="center"}
+![](figures/26-satellite-local/f03_bands.png){.nostretch width="57%" fig-align="center"}
 
-[B8A is Sentinel-2's narrow near-infrared band. Band centres from ESA.]{.source}
+[Each bar spans the wavelengths one band records. Our file keeps these 5 of Sentinel-2's 13 bands.]{.source}
 
 ::: {.content-visible unless-format="revealjs"}
 
-Our Sentinel-2 file keeps five of the satellite's 13 bands: B02 blue (490 nm),
+The image stores one layer per band. Our Sentinel-2 file keeps five of the satellite's 13 bands: B02 blue (490 nm),
 B03 green (560 nm), B04 red (665 nm), B8A near-infrared (865 nm) and B11
-shortwave infrared (1,610 nm). The drone's bands are drawn as a typical camera's
+shortwave infrared (1,610 nm). B8A is Sentinel-2's narrow near-infrared band. The band centres and widths are ESA's. The drone's bands are drawn as a typical camera's
 red, green and blue. Its own response curves are not published.
 
 Two other sensors appear later in the session. Landsat records heat in a
 thermal band with 100 m pixels. The VIIRS sensor records lights at night in one
 band from about 500 to 900 nm.
+
+Sentinel-2's shortest band, B01, is centred at 443 nm, in blue light
+([Copernicus](https://sentiwiki.copernicus.eu/web/s2-mission)). Ozone in the
+air absorbs about 95% of UV-B light
+([NASA](https://science.nasa.gov/ems/10_ultravioletwaves/)). The Sentinel-5P
+satellite measures ozone and nitrogen dioxide in the air. Its instrument
+records "the ultraviolet and visible (270–500 nm)"
+([ESA](https://www.esa.int/Applications/Observing_the_Earth/Copernicus/Sentinel-5P/Tropomi)).
+
+:::
+
+## Sensors along the electromagnetic spectrum {#spectrum}
+
+::: {.slide-text}
+
+Light, heat and radio waves belong to one spectrum. Each sensor records one
+stretch of it.
+
+- Passive sensors record sunlight the ground reflects, heat it gives off, or
+  faint microwaves.
+- Active sensors send their own signal. LiDAR uses a laser near 1 µm, and radar
+  uses radio waves a few centimetres long.
+- Cloud blocks light and heat. Radio waves pass through it.
+
+:::
+
+![](figures/26-satellite-local/f04_spectrum.png){.nostretch width="72%" fig-align="center"}
+
+[Wavelengths from ESA, NASA, USGS and NOAA pages, listed on the page.]{.source}
+
+::: {.content-visible unless-format="revealjs"}
+
+Each bar spans the wavelengths its sensor records, from these pages:
+
+- **Sentinel-5P**, ozone and nitrogen dioxide: its instrument "measures in the
+  ultraviolet and visible (270–500 nm)"
+  ([ESA](https://www.esa.int/Applications/Observing_the_Earth/Copernicus/Sentinel-5P/Tropomi)).
+- **Sentinel-2**: its bands run from 443 nm (B1) to 2,190 nm (B12)
+  ([Copernicus](https://sentiwiki.copernicus.eu/web/s2-mission)).
+- **Landsat's thermal bands**: 10.6 to 11.19 µm and 11.50 to 12.51 µm
+  ([USGS](https://www.usgs.gov/faqs/what-are-band-designations-landsat-satellites)).
+- **SMAP**, NASA's soil-moisture satellite: it records L-band microwaves
+  (wavelengths of 15 to 30 cm) on a grid of 36 km
+  ([NSIDC](https://nsidc.org/data/spl2smp)).
+- **LiDAR**: "1,064 nanometer for most commercial topography sensors in the U.S."
+  ([NOAA, Lidar 101](https://coast.noaa.gov/data/digitalcoast/pdf/lidar-101.pdf)).
+  LiDAR that maps the bottom of shallow water uses green light, 532 nm.
+- **Sentinel-1**: "5.405 GHz (corresponding to a wavelength of ~5.55 cm)"
+  ([Copernicus](https://sentiwiki.copernicus.eu/web/s1-mission)).
+- **US weather radar (NEXRAD)**: "Frequency: 2700 to 3000 MHz", a wavelength of
+  10 to 11 cm
+  ([NOAA](https://roc.noaa.gov/public-documents/wsr88d/NEXRAD-Technical-Information.pdf)).
+
+Visible light runs from about 380 to 700 nm
+([NASA](https://science.nasa.gov/wp-content/uploads/2023/08/tour-of-the-ems-tagged-v7-0.pdf)).
+The strip draws it from 400 nm, as the band slide does. Passive and active
+sensors do not split by wavelength. Passive sensors work where the Earth gives
+off enough energy to measure: reflected sunlight, heat and faint microwaves.
+Microwaves from the ground are so faint that passive microwave pixels are tens
+of kilometres wide.
 
 :::
 
@@ -361,9 +495,10 @@ satellite-sized cells.
 ::: {.dashes}
 
 - A drone photo of a corn field.
-- Reading it in R.
-- The same field in 10 m and 30 m cells.
-- A Census road on the photo.
+- Reading the drone photo in R.
+- 10 m cells hide the corn rows.
+- The drone photo sits 4 m off the map.
+- Common sources for drone imagery.
 
 :::
 
@@ -397,7 +532,7 @@ A drone photographed a corn trial in North Carolina in November 2024.
 ![](figures/26-satellite-local/f13_mosaic.png){.nostretch width="51%" fig-align="center"}
 
 [NC State Extension (the state university's farm advisers) flew it on 12
-November 2024 with a small consumer drone. Imagery via OpenAerialMap, CC BY
+November 2024 with a small consumer drone. Imagery via [OpenAerialMap](https://openaerialmap.org/), CC BY
 4.0.]{.source}
 
 ::: {.content-visible unless-format="revealjs"}
@@ -413,7 +548,7 @@ W). Henderson, Regan and Venables traced Nairobi's buildings from aerial
 photographs of 2003 and 2015, the same type of picture from a plane.
 :::
 
-## Reading the drone image in R {#mosaic}
+## Reading the drone photo in R {#mosaic}
 
 ::: {.slide-text}
 
@@ -444,7 +579,7 @@ options(width = 100); terraOptions(progress = 0, memmax = 2)
 
 ```{r}
 #| label: mosaic
-#| script: "Reading the drone image in R"
+#| script: "Reading the drone photo in R"
 #| out.lines: [2, 3, 5, 8, 9, 10]
 #| filename: "R Console, in the 26-satellite-local folder; reads data/drone/willis_corn_trial.tif (11.4 MB)"
 mo <- rast("data/drone/willis_corn_trial.tif")
@@ -478,7 +613,7 @@ about 16 seconds.
 
 :::
 
-## The same field in 10 m and 30 m cells {#mosaic-sizes}
+## 10 m cells hide the corn rows {#mosaic-sizes}
 
 ::: {.slide-text}
 
@@ -491,7 +626,7 @@ In 10 m cells we can no longer see the corn rows. The field fills 643 cells of
 
 ```{r}
 #| label: mosaic-sizes
-#| script: "The same field in 10 m and 30 m cells"
+#| script: "10 m cells hide the corn rows"
 #| filename: "R Console, in the 26-satellite-local folder; mo, the drone mosaic from the slide before"
 m10 <- aggregate(mo, fact = 243, fun = "mean", na.rm = TRUE)   # 243 pixels x 4.1 cm = 10 m cells
 m30 <- aggregate(mo, fact = 730, fun = "mean", na.rm = TRUE)   # 730 pixels x 4.1 cm = 30 m cells
@@ -524,46 +659,53 @@ At 250 m, the size of the smallest MODIS pixel, the field touches 3 cells.
 At 250 m the field touches 3 cells.
 :::
 
-## A Census road on the drone image {#road}
-
-:::: {.columns}
-
-::: {.column width="45%"}
+## The drone photo sits 4 m off the map {#road}
 
 ::: {.slide-text}
 
-The Census line for the road next to the field is about 4 m off the road in the
-image.
+Check a drone photo against a third source before you join a map to it. This
+one sits about 4 m off.
 
-- TIGER is the Census Bureau's map file of US roads. It has one line per road.
-- The line is 4.1 to 4.5 m from the centre of the road in the image.
-- The road is 6.8 to 6.9 m wide, so the line runs along its edge.
-- The drone's GPS and the TIGER line can each be off by a few metres.
-
-:::
-
-:::
-
-::: {.column width="53%"}
-
-![](figures/26-satellite-local/f15_road.png){width="100%" fig-align="center"}
-
-[I measured at 20, 50 and 80% of the length of Pennell St NE. The flight's
-record does not say whether it used ground control points (marked spots with
-surveyed coordinates).]{.source}
+- In the drone photo (a), the Census road line (TIGER) runs along the road's
+  edge, 4.1 to 4.5 m from its centre.
+- In USDA's aerial photos of 2022 and 2025 (b), the same line runs within 1 m of
+  the centre. So the drone photo is off.
+- A drone's GPS can be off by a few metres. At 4.1 cm per pixel, 4 m is about
+  100 pixels.
 
 :::
 
-::::
+![](figures/26-satellite-local/f15_road.png){width="58%" fig-align="center"}
+
+[The road is Pennell St NE, beside the corn field in Lenoir, North Carolina. I measured at 20, 50 and
+80% of its length.]{.source}
 
 ::: {.content-visible unless-format="revealjs"}
 
 **Georeferencing** pins an image to the map. Drone software places each photo
 with the drone's own GPS, which can be off by a few metres. Ground control
 points tie the mosaic to true coordinates. These are spots marked on the ground
-and surveyed before the flight. A road line from another source shows how far
-off a mosaic is. A gap of 4 m can also come from the Census line. The Census
-Bureau draws its TIGER lines for maps, which need less accuracy than survey work.
+and surveyed before the flight. The record of this flight does not say whether it
+used them.
+
+Two layers that disagree do not say which one is off, so I checked both against
+USDA's aerial photos (NAIP) of 29 August 2025 (0.3 m pixels) and 4 October 2022
+(0.6 m). On both, the Census line runs 0.6 to 1.0 m from the road's centre. The
+drone photo's road sits about 5 m north-west of the aerial photos' road. A
+painted crossing and a parking entrance are shifted the same way, so the whole
+drone photo is off. About 1.1 m of the 5 m comes from datums. The Census line
+and the aerial photos use NAD83, the drone's GPS uses WGS 84, and here the two
+differ by 1.1 m. The rest, about 4 m, is the drone photo's own error.
+
+NAIP's contract asks that well-defined points "fall within 6 meters of true
+ground at a 95% confidence level"
+([USDA Farm Service Agency, 2012](https://www.fsa.usda.gov/Internet/FSA_File/naip_2012_final.pdf)).
+The Census Bureau gives no number for its lines
+([TIGER/Line documentation, 2024](https://www2.census.gov/geo/pdfs/maps-data/data/tiger/tgrshp2024/TGRSHP2024_TechDoc.pdf)).
+Two aerial flights three years apart and the Census line agree within 1 m. The
+drone photo is the one that disagrees. `tools/fetch_naip_road.R` downloads the
+aerial photo of 2025, and the end of `code/2_drone.R` draws it beside the drone
+photo.
 
 The code below comes from `code/2_drone.R`. At three points along the TIGER
 line, it reads the pixels on a line of 50 m across the road, one every 4 cm.
@@ -572,7 +714,7 @@ road is the nearest stretch of asphalt wider than 3 m.
 
 ```{r}
 #| label: road
-#| script: "A Census road on the drone image"
+#| script: "The drone photo sits 4 m off the map"
 #| filename: "R Console, in the 26-satellite-local folder; mo from the slides before"
 rd <- st_read("data_clean/drone/caldwell_roads_near_mosaic.gpkg", quiet = TRUE)
 ln <- st_cast(st_intersection(st_union(rd[rd$FULLNAME == "Pennell St NE", ]),
@@ -604,6 +746,63 @@ off
 
 :::
 
+## Common sources for drone imagery {#drone-sources}
+
+::: {.slide-text}
+
+We either use drone photos someone else took, or we fly a drone and stitch the
+photos into one map.
+
+:::
+
+::: {.dashes}
+
+- **Photos others took.** [OpenAerialMap](https://openaerialmap.org/) shares open
+  drone photos, our corn field among them.
+  [VisDrone](https://github.com/VisDrone/VisDrone-Dataset) and
+  [UAVid](https://uavid.nl/) are research collections.
+- **Our own flight.** Any camera drone can map, flying a grid with photos
+  overlapping about 75%. [OpenDroneMap's flying guide](https://docs.opendronemap.org/flying/)
+  gives the practices. US research flights need the FAA's
+  [Part 107 certificate](https://www.faa.gov/uas/commercial_operators/become_a_drone_pilot).
+- **Stitching.** Each photo stores the drone's GPS position.
+  [OpenDroneMap](https://opendronemap.org/) stitches them into one map placed
+  within 2 to 6 m.
+
+:::
+
+::: {.content-visible unless-format="revealjs"}
+
+- **OpenAerialMap** calls itself "an open service to provide access to a commons
+  of openly licensed imagery" ([openaerialmap.org](https://openaerialmap.org/)).
+  The Humanitarian OpenStreetMap Team's partners and community build it.
+- **VisDrone** is drone video and photos from 14 cities in China, collected at
+  Tianjin University for object detection
+  ([VisDrone](https://github.com/VisDrone/VisDrone-Dataset)). **UAVid** is "an
+  UAV video dataset for semantic segmentation task focusing on urban scenes"
+  ([uavid.nl](https://uavid.nl/)). USGS also publishes its own drone flights,
+  such as geotagged photos of Town Neck Beach in Sandwich, Massachusetts
+  ([USGS](https://cmgds.marine.usgs.gov/catalog/whcmsc/SB_data_release/DR_P9CJOMBM/2016013FA_Sandwich_PTASimages_meta.html)).
+- **Overlap.** OpenDroneMap's guide recommends "between 75% and 80%" overlap,
+  "with a sidelap in the order of 65% to 70%"
+  ([tutorials](https://docs.opendronemap.org/tutorials/)).
+- **Rules.** The FAA's manual says anyone who flies a small drone for a purpose
+  other than recreation "must have a UAS pilot's certificate (also called the
+  'Part 107 Certificate')"
+  ([FAA, Aeronautical Information Manual, chapter 11](https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap11_section_5.html)).
+  Universities often add their own approval for drone flights.
+- **Stitching and accuracy.** OpenDroneMap is "an open source command line
+  toolkit for processing aerial drone imagery"
+  ([GitHub](https://github.com/OpenDroneMap/ODM)). "By default ODM will use the
+  GPS information embedded in the images"
+  ([docs](https://docs.opendronemap.org/geo/)). Standard GPS gives a horizontal
+  accuracy "usually in the range of 2 to 6 meters", and ground control points
+  can bring it to about 2.5 times the pixel size
+  ([docs](https://docs.opendronemap.org/map-accuracy/)). Ground control points
+  are marks on the ground whose position is surveyed before the flight.
+
+:::
+
 # 3 · Satellite images in R {#part-s2}
 
 ## Overview of part 3 {#overview-3}
@@ -621,11 +820,12 @@ and compute NDVI, a vegetation index.
 
 ::: {.dashes}
 
-- The image of 15 August 2024.
+- Finding a clear Sentinel-2 image.
 - How much light plants, bare ground and water reflect.
-- True and false colour.
+- Colour is a choice of three bands.
 - NDVI, a vegetation index.
 - Exercise 1.
+- Image sources since 1972.
 
 :::
 
@@ -642,7 +842,7 @@ to Auburn.]{.source}
 
 :::::
 
-## The image of 15 August 2024 {#image}
+## Finding a clear Sentinel-2 image {#image}
 
 ::::: {.columns}
 
@@ -650,7 +850,7 @@ to Auburn.]{.source}
 
 ::: {.slide-text}
 
-I searched Earth Search, a free catalog, for Sentinel-2 images of the lake from 10
+I searched [Earth Search](https://earth-search.aws.element84.com/v1), a free catalog, for Sentinel-2 images of the lake from 10
 to 20 August 2024. Only 15 August was clear.
 
 - Sentinel-2 has two satellites. Together they photograph each place about
@@ -675,7 +875,7 @@ to 20 August 2024. Only 15 August was clear.
 
 ```{r}
 #| label: search
-#| script: "The image of 15 August 2024"
+#| script: "Finding a clear Sentinel-2 image"
 #| filename: "R Console, in the 26-satellite-local folder; reads data_clean/catalog/s2_search_20240810_20240820.csv"
 s2_search <- read.csv("data_clean/catalog/s2_search_20240810_20240820.csv")
 print(s2_search[s2_search$tile == "18TUN", c("id", "date", "cloud")], row.names = FALSE)
@@ -738,7 +938,7 @@ rest, so the disk does not fill. Today's image needs none of that.
 
 :::
 
-## Reading the image in R {#read}
+## Reading the Sentinel-2 image in R {#read}
 
 ::: {.slide-text}
 
@@ -757,7 +957,7 @@ sixth is ESA's class for each cell.
 
 ```{r}
 #| label: read-s2
-#| script: "Reading the image in R"
+#| script: "Reading the Sentinel-2 image in R"
 #| out.lines: [2, 3, 5, 7]
 #| filename: "R Console, in the 26-satellite-local folder; reads data/sentinel2/s2_20240815_cayuga_20m.tif (37 MB)"
 s2 <- rast("data/sentinel2/s2_20240815_cayuga_20m.tif")
@@ -801,12 +1001,12 @@ sets `na.rm = TRUE`.
 
 ::: {.slide-text}
 
-On 15 August 2024, plants in our image reflect 0.40 of near-infrared and only
-0.03 of red. Water reflects almost no shortwave infrared.
+On 15 August 2024, plants in our image reflect 40% of the near-infrared light
+that reaches them. They reflect only 3% of the red light.
 
 - `zonal()` takes the median of each band within ESA's classes 4, 5 and 6.
-- Water's median in shortwave infrared is 0.010. Water absorbs that light, so we
-  expect a value near 0.
+- Water reflects almost no shortwave infrared. Its median is 0.010, since water
+  absorbs that light.
 
 :::
 
@@ -823,7 +1023,7 @@ On 15 August 2024, plants in our image reflect 0.40 of near-infrared and only
 ```{r}
 #| label: zonal-bands
 #| script: "Reflectance of plants, bare ground and water"
-#| filename: "R Console, in the 26-satellite-local folder; s2 and refl from Reading the image in R"
+#| filename: "R Console, in the 26-satellite-local folder; s2 and refl from Reading the Sentinel-2 image in R"
 m <- zonal(refl, s2$SCL, fun = "median", na.rm = TRUE)   # about 6 seconds
 m[m$SCL >= 4 & m$SCL <= 6, ]
 ```
@@ -842,14 +1042,26 @@ round(extract(refl, lake, ID = FALSE), 4)
 
 :::
 
-## True and false colour {#colour .nostretch}
+## Colour is a choice of three bands {#colour .nostretch}
+
+::::: {.columns}
+
+:::: {.column width="44%"}
 
 ::: {.slide-text}
 
-In false colour, near-infrared shows as red. Fields, lawns and forest turn bright
-red, and the lake stays dark.
+The satellite stores each band as its own layer of numbers. A colour picture
+sends three of them to the screen's red, green and blue.
+
+- True colour sends the red, green and blue bands, so it looks like a photo.
+- False colour sends near-infrared to red. Plants reflect 40% of near-infrared
+  light, so fields and forest turn bright red.
 
 :::
+
+::::
+
+:::: {.column width="54%"}
 
 ```{r}
 #| label: colour-map
@@ -858,18 +1070,22 @@ red, and the lake stays dark.
 #| purl: false
 #| fig-width: 10
 #| fig-height: 4.4
-#| out-width: "52%"
+#| out-width: "100%"
 #| dev.args: !expr list(pointsize = 16)
 ```
 
-[The south end of Cayuga Lake and Ithaca on 15 August 2024. False colour shows
-near-infrared as red, red as green and green as blue.]{.source}
+[The south end of Cayuga Lake and Ithaca on 15 August 2024. False colour sends near-infrared to
+red, red to green and green to blue.]{.source}
+
+::::
+
+:::::
 
 ```{r}
 #| label: colour
-#| script: "True and false colour"
+#| script: "Colour is a choice of three bands"
 #| fig-show: hide
-#| filename: "R Console, in the 26-satellite-local folder; refl from Reading the image in R"
+#| filename: "R Console, in the 26-satellite-local folder; refl from Reading the Sentinel-2 image in R"
 box   <- project(vect(ext(-76.56, -76.44, 42.43, 42.50), crs = "EPSG:4326"), crs(refl))
 south <- crop(refl, box)                                     # the south end of the lake
 par(mfrow = c(1, 2))                                         # two pictures side by side
@@ -881,6 +1097,11 @@ par(mfrow = c(1, 1))                                         # back to one plot 
 [`plotRGB()` draws three bands as one picture. `mar` leaves room for the title.]{.source}
 
 ::: {.content-visible unless-format="revealjs"}
+
+Neither picture is what the satellite records. It records five layers of
+numbers, one per band, and either picture is our choice of three. False colour
+lets our eyes see near-infrared, which plants reflect strongly. NDVI turns the
+same contrast into one number per cell.
 
 `project()` turns the box into the image's metres, and `crop()` cuts it out.
 `stretch = "lin"` spreads the values over the full brightness. The box is the south end of Cayuga Lake. The lake comes in at the top left,
@@ -897,11 +1118,12 @@ The Ithaca airport's runway is near the top right.
 
 ::: {.slide-text}
 
-NDVI compares near-infrared with red. Green plants reflect much near-infrared and
-little red, so their NDVI is high.
+NDVI compares near-infrared with red. Plants reflect 40% of the near-infrared
+light that reaches them, but only 3% of the red, which they absorb to grow.
 
 - NDVI is the normalized difference vegetation index.
 - It is near-infrared minus red, divided by their sum. It runs from −1 to 1.
+- For plants, (0.40 − 0.03) / (0.40 + 0.03) = 0.86.
 
 :::
 
@@ -927,7 +1149,7 @@ little red, so their NDVI is high.
 #| label: ndvi
 #| script: "NDVI, a vegetation index"
 #| fig-show: hide
-#| filename: "R Console, in the 26-satellite-local folder; refl from Reading the image in R"
+#| filename: "R Console, in the 26-satellite-local folder; refl from Reading the Sentinel-2 image in R"
 ndvi <- (refl$B8A - refl$B04) / (refl$B8A + refl$B04)
 names(ndvi) <- "NDVI"                              # otherwise the layer keeps the name B8A
 plot(ndvi, col = hcl.colors(50, "Greens", rev = TRUE), plg = list(title = "NDVI"))
@@ -1015,6 +1237,47 @@ round(z[z$SCL >= 4 & z$SCL <= 6, ], 2)
 
 ::: {.notes}
 Exercise 1 runs from minute 20.5 to 25.5.
+:::
+
+## Image sources since 1972 {#missions}
+
+::: {.slide-text}
+
+Public satellites give free images back to 1972. Commercial satellites give finer
+pixels, for a fee.
+
+:::
+
+![](figures/26-satellite-local/f09b_missions.png){.nostretch width="96%" fig-align="center"}
+
+[Each bar runs from the first year of images to today. Sources for each row are on the page.]{.source}
+
+::: {.content-visible unless-format="revealjs"}
+
+- **Landsat.** "Landsat 1 (originally ERTS-1) launched on July 23, 1972"
+  ([NASA](https://science.nasa.gov/mission/landsat-1)). "In 2008, the Landsat
+  products stored in the USGS EROS archive became available for download at no
+  cost to users" ([USGS](https://www.usgs.gov/landsat-missions/landsat-data-access)).
+  Its first scanner had pixels of about 80 m, and 30 m came in 1982.
+- **MODIS.** The first MODIS "was launched aboard Terra in 1999", with pixels of
+  250 m, 500 m and 1,000 m depending on the band
+  ([NASA LAADS](https://ladsweb.modaps.eosdis.nasa.gov/missions-and-measurements/modis/)).
+- **Aerial photos (NAIP).** Flown by planes for USDA since 2003, at 0.6 m (1 m
+  before 2018) ([USGS](https://www.usgs.gov/centers/eros/science/usgs-eros-archive-aerial-photography-national-agriculture-imagery-program-naip)).
+- **VIIRS.** Lights at night since 2012, with yearly and monthly composites in
+  cells of about 500 m ([Earth Observation Group](https://eogdata.mines.edu/products/vnl/)).
+- **Sentinel-1.** "Sentinel-1A was launched on 3 April 2014"
+  ([ESA](https://www.esa.int/Applications/Observing_the_Earth/Copernicus/Sentinel-1/Introducing_Sentinel-1)).
+  Its main land products have pixels of 10 m.
+- **Sentinel-2.** Images since 2015, at 10, 20 and 60 m, about every 5 days
+  ([Copernicus](https://sentiwiki.copernicus.eu/web/s2-mission)).
+- **PlanetScope** (Planet, commercial). A "3 m spatial resolution" fleet. Its
+  earliest imagery dates from July 2014, and "In 2017, the Dove fleet achieved
+  near-daily coverage" ([Planet](https://docs.planet.com/data/imagery/planetscope.md)).
+- **WorldView-3** (Maxar, commercial). Launched "on 13 August 2014", it "collects
+  images at 0.31 metre panchromatic"
+  ([ESA](https://earth.esa.int/eogateway/missions/worldview-3)).
+
 :::
 
 # 4 · Uses in economics {#part-uses}
@@ -1198,7 +1461,7 @@ s     <- extract(viirs, ny, fun = sum, na.rm = TRUE, exact = TRUE)  # exact: sha
 cor(log(s[, 2]), log(ny$pop2023))                              # column 2 holds the sums
 ```
 
-[World Bank Light Every Night, World Bank Open Database License. Population from
+[[World Bank Light Every Night](https://registry.opendata.aws/wb-light-every-night/), World Bank Open Database License. Population from
 the Census Bureau.]{.source}
 
 ::: {.content-visible unless-format="revealjs"}
@@ -1325,7 +1588,7 @@ The table is `data_clean/ndvi/ndvi_season_2024.csv` in the project.
 On 15 August, cropland and forest around the lake have almost the same median
 NDVI. One date cannot tell crops from trees.
 
-- WorldCover is ESA's free 10 m land-cover map of 2021 (CC BY 4.0). It codes
+- [WorldCover](https://esa-worldcover.org/) is ESA's free 10 m land-cover map of 2021 (CC BY 4.0). It codes
   trees 10, crops 40 and water 80.
 - Asher & Novosad subtract the early-season NDVI for this reason.
 
@@ -1372,7 +1635,7 @@ consortium" ([Zanaga et al., 2022](https://doi.org/10.5281/zenodo.7254221)).
 
 :::
 
-## Crop burning in Punjab {#use-burning}
+## Measuring crop burning in Punjab {#use-burning}
 
 ::: {.slide-text}
 
@@ -1444,11 +1707,12 @@ passes over. We also see how pixel size changes a count of ponds and lakes.
 
 ::: {.dashes}
 
-- Types of resolution.
-- Sources of images compared.
-- Ponds and lakes in 10 m cells.
+- Four types of resolution.
+- Smaller pixels come less often.
+- 406 water bodies in 10 m cells.
+- The water bodies on the photo.
 - Exercise 2, the same count in larger cells.
-- Clear images of the lake in 2024.
+- Few clear images of Cayuga Lake in 2024.
 
 :::
 
@@ -1465,19 +1729,20 @@ of 2024. Blue passes were clear.]{.source}
 
 :::::
 
-## Types of resolution {#resolution}
+## Four types of resolution {#resolution}
 
 ::: {.slide-text}
 
-NASA lists four types of resolution. Today we use the first three.
+NASA lists four types of resolution. The figure shows the first three.
 
 - Spatial resolution is the pixel size, 4.1 cm for the corn-field drone.
 - Temporal resolution is the time between images. Sentinel-2 passes over the
   lake about every 5 days.
 - Spectral resolution is the number and width of bands. The drone has 3 and
   Sentinel-2 has 13.
-- Radiometric resolution is the number of values a pixel can take. One series of
-  lights at night stores only 0 to 63.
+- Radiometric resolution is how many brightness levels a pixel can record.
+  Sentinel-2 records 4,096. An older lights-at-night series records only 64, so
+  bright cities all read its top value, 63.
 
 :::
 
@@ -1486,9 +1751,10 @@ NASA lists four types of resolution. Today we use the first three.
 [NASA Earthdata on
 [remote sensing](https://www.earthdata.nasa.gov/learn/earth-observation-data-basics/remote-sensing).
 NASA defines temporal resolution by the orbit. Here it is the time between
-images.]{.source}
+images. Sentinel-2's 12 bits give "0 to 4095 potential light intensity values"
+([Copernicus](https://sentiwiki.copernicus.eu/web/s2-mission)).]{.source}
 
-## Sources of images compared {#sources-compared}
+## Smaller pixels come less often {#sources-compared}
 
 ::: {.slide-text}
 
@@ -1541,7 +1807,7 @@ rainforest a clear 30 m Landsat image could take a year to come.
 
 :::
 
-## Separate water bodies at 10 m {#water-bodies}
+## 406 water bodies in 10 m cells {#water-bodies}
 
 ::::: {.columns}
 
@@ -1570,7 +1836,7 @@ image. The largest is Cayuga Lake.
 
 ```{r}
 #| label: water-bodies
-#| script: "Separate water bodies at 10 m"
+#| script: "406 water bodies in 10 m cells"
 #| filename: "R Console, in the 26-satellite-local folder; s2 (our image) and wc (ESA's map) from the slides before"
 tm  <- rast(ext(s2), resolution = 10, crs = crs(s2))       # empty raster of 10 m cells
 w10 <- project(wc == 80, tm, method = "near")               # 1 = water, 0 = other
@@ -1586,6 +1852,20 @@ four cells that share a side, the count is 451. The figure shows a square of
 1 km west of the lake, with each water body in its own colour.
 
 :::
+
+## The water bodies on the photo {#water-photo}
+
+::: {.slide-text}
+
+Most of the 406 water bodies are tiny. 376 are under 1 hectare, and 96 are a
+single 10 m cell.
+
+:::
+
+<iframe src="figures/26-satellite-local/water.html" title="Water bodies in our image" width="100%" height="425" style="border: 1px solid #bbbbbb;"></iframe>
+
+[The buttons switch between our Sentinel-2 photo of 15 August 2024 and ESA's water on 10 m cells.
+[Open in its own tab](figures/26-satellite-local/water.html).]{.source}
 
 ## Exercise 2 {#exercise-2}
 
@@ -1633,7 +1913,7 @@ and how much the lake's area moves.]{.source}
 ```{r}
 #| label: exercise-2-solution
 #| purl: false
-#| filename: "R Console, in the 26-satellite-local folder; w10 from Separate water bodies at 10 m"
+#| filename: "R Console, in the 26-satellite-local folder; w10 from 406 water bodies in 10 m cells"
 w30 <- aggregate(w10, fact = 3, fun = "mean", na.rm = TRUE) >= 0.5
 f30 <- freq(patches(w30, directions = 8, zeroAsNA = TRUE)); nrow(f30)
 max(f30$count) * 30^2 / 4046.86
@@ -1662,7 +1942,7 @@ max(f250$count) * 250^2 / 4046.86
 Exercise 2 runs from minute 39 to 44.
 :::
 
-## Clear images of the lake in 2024 {#clear}
+## Few clear images of Cayuga Lake in 2024 {#clear}
 
 ::::: {.columns}
 
@@ -1705,7 +1985,7 @@ it.
 
 ```{r}
 #| label: clear
-#| script: "Clear images of the lake in 2024"
+#| script: "Few clear images of Cayuga Lake in 2024"
 #| filename: "R Console, in the 26-satellite-local folder; reads data_clean/catalog/s2_box_clear_2024.csv"
 bx <- read.csv("data_clean/catalog/s2_box_clear_2024.csv")
 bx$date  <- as.Date(bx$date)
@@ -1732,7 +2012,7 @@ part 7 do not change.
 ```{r}
 #| label: cloud-mask
 #| script: "Dropping cloudy cells"
-#| filename: "R Console, in the 26-satellite-local folder; s2 and refl from Reading the image in R"
+#| filename: "R Console, in the 26-satellite-local folder; s2 and refl from Reading the Sentinel-2 image in R"
 cloud <- (s2$SCL == 3) | (s2$SCL >= 8 & s2$SCL <= 10)
 global(cloud, "sum", na.rm = TRUE)                 # 44
 refl_masked <- mask(refl, cloud, maskvalues = TRUE)
@@ -1763,9 +2043,10 @@ does to a regression.
 ::: {.dashes}
 
 - What two reviews say about error.
-- Forest loss in Mexico.
+- Classical error flattens the slope.
+- Mexico's forest map misses half the loss.
 - Lights at night that stop at a top value.
-- The error in today's numbers.
+- Measurement error in today's data.
 
 :::
 
@@ -1782,7 +2063,7 @@ Cayuga Lake, where nobody lives.]{.source}
 
 :::::
 
-## Measurement error in two reviews {#error-reviews}
+## Two reviews warn of measurement error {#error-reviews}
 
 ::::: {.columns}
 
@@ -1810,7 +2091,7 @@ error.
 ![](figures/26-satellite-local/f12_light_spread.png){width="100%" fig-align="center"}
 
 [Lights at night in 2023 around Ithaca, from the VIIRS satellites. The glow runs out
-over Cayuga Lake, where nobody lives. World Bank Light Every Night.]{.source}
+over Cayuga Lake, where nobody lives. [World Bank Light Every Night](https://registry.opendata.aws/wb-light-every-night/).]{.source}
 
 ::::
 
@@ -1827,7 +2108,27 @@ further north and 0.40 further still. The median land cell reads 0.58.
 
 :::
 
-## Forest loss in Mexico {#use-forest}
+## Classical error flattens the slope {#classical-error}
+
+::: {.slide-text}
+
+Classical measurement error is noise unrelated to the true value. What it does
+depends on where it enters a regression.
+
+- In the outcome, it only adds noise. The slope stays right on average (a).
+- In an explanatory variable, it pulls the slope toward zero (b). The slope
+  shrinks by var(x) / (var(x) + var(noise)), here by half.
+- Errors from images are often not classical. A saturated light or a missed
+  forest depends on the true value.
+
+:::
+
+![](figures/26-satellite-local/f17_classical.png){.nostretch width="59%" fig-align="center"}
+
+[A simulation with 1,500 points. y equals x plus noise. Panel a adds noise of standard deviation 1 to y,
+panel b to x.]{.source}
+
+## Mexico's forest map misses half the loss {#use-forest}
 
 ::: {.slide-text}
 
@@ -1895,7 +2196,7 @@ parcel-years, and their model puts the true share near 34%. The numbers fit:
 
 ```{r}
 #| label: forest-numbers
-#| script: "Forest loss in Mexico"
+#| script: "Mexico's forest map misses half the loss"
 #| filename: "R Console; Alix-García & Millimet's numbers"
 0.49 * 0.34 + 0.012 * 0.66
 ```
@@ -1970,7 +2271,7 @@ Bad Data Countries 1992–2006".
 
 :::
 
-## Error in today's numbers {#error-today}
+## Measurement error in today's data {#error-today}
 
 ::: {.slide-text}
 
@@ -1997,8 +2298,8 @@ differ in date.]{.source}
 
 ::: {.slide-text}
 
-In this part we measure Cayuga Lake's area against the 42,956 acres the state
-publishes. Then we make our own land-cover map and measure its accuracy.
+In this part we map water and land cover three ways. We use ESA's ready-made
+map, a rule on two bands, and a model trained on labels.
 
 :::
 
@@ -2008,8 +2309,9 @@ publishes. Then we make our own land-cover map and measure its accuracy.
 
 ::: {.dashes}
 
+- Why economists map water.
 - The lake's area from ESA's land-cover map.
-- The lake's area from two water indices.
+- Lake area from two water indices.
 - 200 points I labelled on aerial photos.
 - A decision tree trained on 140 of them.
 - Its accuracy on the other 60.
@@ -2036,6 +2338,36 @@ to just past the lake's north end.]{.source}
 
 A DEC brochure gives the lake 43,560 acres. Even the official figure depends on
 where it is read.
+
+:::
+
+## Why economists map water {#why-water}
+
+::: {.slide-text}
+
+Maps of water measure floods and wetlands. A lake with a known area tests a
+method before we use it where no official number exists.
+
+- [Guiteras, Jina & Mobarak (American Economic Review, 2015)](https://doi.org/10.1257/aer.p20151095)
+  measured floods in Bangladesh from satellites. Rainfall and self-reports were
+  weak proxies.
+- [Kocornik-Mina and coauthors (American Economic Journal: Applied Economics, 2020)](https://doi.org/10.1257/app.20170066)
+  mapped urban floods worldwide. Low-lying areas flood more, yet hold more
+  activity.
+- [Taylor & Druckenmiller (American Economic Review, 2022)](https://doi.org/10.1257/aer.20210497)
+  mapped US wetlands. Each hectare lost cost about $1,840 a year in flood
+  damage.
+
+:::
+
+::: {.content-visible unless-format="revealjs"}
+
+The findings are from each paper's abstract. Guiteras, Jina and Mobarak "develop
+new, objective data on floods". Kocornik-Mina and coauthors use "spatially
+detailed inundation maps and night lights data spanning the globe's cities".
+Taylor and Druckenmiller use "detailed flood claims and land use data". The
+$1,840 is their average for a hectare of wetland lost between 2001 and 2016, and
+it rises above $8,000 in developed areas.
 
 :::
 
@@ -2071,12 +2403,12 @@ ESA's map gives Cayuga Lake 42,944 acres. The state publishes 42,956.
 
 ::: {.content-visible unless-format="revealjs"}
 
-The area in acres, from the water bodies of Separate water bodies at 10 m:
+The area in acres, from the water bodies found in 10 m cells (f10):
 
 ```{r}
 #| label: lake-esa
 #| script: "Cayuga Lake's area from ESA's map"
-#| filename: "R Console, in the 26-satellite-local folder; f10 from Separate water bodies at 10 m"
+#| filename: "R Console, in the 26-satellite-local folder; f10 from 406 water bodies in 10 m cells"
 max(f10$count) * 100 / 4046.86
 ```
 
@@ -2092,7 +2424,7 @@ Counting the canal north of the edge gives 42,985 acres, 0.07% over the state's
 figure.
 :::
 
-## Two water indices {#water-indices}
+## Lake area from two water indices {#water-indices}
 
 ::: {.slide-text}
 
@@ -2110,8 +2442,8 @@ at 40,177 acres, 6.5% under.
 
 ```{r}
 #| label: water-indices
-#| script: "Two water indices"
-#| filename: "R Console, in the 26-satellite-local folder; refl from Reading the image in R"
+#| script: "Lake area from two water indices"
+#| filename: "R Console, in the 26-satellite-local folder; refl from Reading the Sentinel-2 image in R"
 mndwi <- (refl$B03 - refl$B11) / (refl$B03 + refl$B11)
 ndwi  <- (refl$B03 - refl$B8A) / (refl$B03 + refl$B8A)
 fm <- freq(patches(mndwi > 0, directions = 8, zeroAsNA = TRUE))
@@ -2256,7 +2588,7 @@ hold  <- lab[test, ]                                            # 60 test points
 table(train$class)
 ```
 
-## A decision tree on our labels {#tree}
+## A decision tree for land cover {#tree}
 
 ::: {.slide-text}
 
@@ -2298,7 +2630,7 @@ first splits at a near-infrared (B8A) value of about 0.068.
 
 ```{r}
 #| label: tree
-#| script: "A decision tree on our labels"
+#| script: "A decision tree for land cover"
 #| fig-show: hide
 #| filename: "R Console, in the 26-satellite-local folder; train from Training points and test points"
 fit <- rpart(class ~ B02 + B03 + B04 + B8A + B11, data = train, method = "class")   # the answer is a class
@@ -2448,7 +2780,7 @@ project folder after the slides' code.
 #     recompute both correlations (VIIRS with pop2023, the older series with pop2013).
 #  6. Clear images: count the dates under 20% and under 5% cloud in
 #     data_clean/catalog/s2_passes_2024_18TUN.csv (the tile's cloud). Then count the same
-#     inside our image with bx, the table of Clear images of the lake in 2024.
+#     inside our image with bx, the table behind the slide Few clear images of Cayuga Lake in 2024.
 # Land cover
 #  7. The median of each band within ESA's types: zonal(refl, wc20, fun = "median",
 #     na.rm = TRUE). Which band puts built cells (50) furthest from crops (40)?

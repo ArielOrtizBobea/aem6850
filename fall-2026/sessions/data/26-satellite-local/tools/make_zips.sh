@@ -23,9 +23,10 @@ files=(
   $p/code/7_lake.R
   $p/data/drone/willis_corn_trial.tif
   $p/data/drone/willis_corn_trial_meta.json
+  $p/data/drone/naip_2025_pennell.tif
   $p/data/sentinel2/s2_20240815_cayuga_20m.tif
-  $p/data/sentinel2/s2_tci_20240830_cayuga.tif
-  $p/data/sentinel1/s1_vv_db_20240901_cayuga_20m.tif
+  $p/data/sentinel2/s2_tci_20241218_cayuga.tif
+  $p/data/sentinel1/s1_vv_db_20241218_cayuga_20m.tif
   $p/data/worldcover/worldcover2021_cayuga.tif
   $p/data/lights/ntl_viirs_2023_ny.tif
   $p/data/lights/ntl_li2020_2013_ny.tif

@@ -27,14 +27,14 @@
   misc$labels <- "data_clean/labels/labels_200.csv"
   misc$acre   <- 4046.86          # m2 in one acre
   misc$state  <- 42956            # Cayuga Lake's area, acres (New York's DEC)
-  # s2 and refl as in script 3 (Reading the image in R)
+  # s2 and refl as in script 3 (Reading the Sentinel-2 image in R)
   s2   <- rast(misc$s2)
   refl <- s2[[1:5]] / 10000
   # wc and wc20 as in script 4 (NDVI of cropland and forest in August)
   wc <- rast(misc$wc)
   names(wc) <- "esa"
   wc20 <- project(wc, s2, method = "mode")
-  # w10 and f10 as in script 5 (Separate water bodies at 10 m)
+  # w10 and f10 as in script 5 (406 water bodies in 10 m cells)
   tm  <- rast(ext(s2), resolution = 10, crs = crs(s2))
   w10 <- project(wc == 80, tm, method = "near")
   f10 <- freq(patches(w10, directions = 8, zeroAsNA = TRUE))
@@ -43,7 +43,7 @@
   # page: the lake is the largest water body; each 10 m cell covers 100 m2
   max(f10$count) * 100 / 4046.86
 
-# 3). Two water indices ----
+# 3). Lake area from two water indices ----
   mndwi <- (refl$B03 - refl$B11) / (refl$B03 + refl$B11)
   ndwi  <- (refl$B03 - refl$B8A) / (refl$B03 + refl$B8A)
   fm <- freq(patches(mndwi > 0, directions = 8, zeroAsNA = TRUE))
@@ -91,7 +91,7 @@
   hold  <- lab[test, ]                                            # 60 test points
   table(train$class)
 
-# 6). A decision tree on our labels ----
+# 6). A decision tree for land cover ----
   fit <- rpart(class ~ B02 + B03 + B04 + B8A + B11, data = train, method = "class")   # the answer is a class
   par(mar = c(0, 0, 0, 0))                     # no blank margin around the tree
   plot(fit, uniform = TRUE, margin = 0.08)     # uniform: every level of the tree as tall

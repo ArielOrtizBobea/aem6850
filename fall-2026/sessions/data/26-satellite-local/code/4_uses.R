@@ -25,7 +25,7 @@
   misc$ny    <- "data_clean/census/ny_counties.gpkg"       # 62 counties, pop2023 and pop2013
   misc$s2    <- "data/sentinel2/s2_20240815_cayuga_20m.tif"
   misc$wc    <- "data/worldcover/worldcover2021_cayuga.tif"
-  # s2, refl and ndvi as in script 3 (Reading the image in R; NDVI, a vegetation index)
+  # s2, refl and ndvi as in script 3 (Reading the Sentinel-2 image in R; NDVI, a vegetation index)
   s2   <- rast(misc$s2)
   refl <- s2[[1:5]] / 10000
   ndvi <- (refl$B8A - refl$B04) / (refl$B8A + refl$B04)

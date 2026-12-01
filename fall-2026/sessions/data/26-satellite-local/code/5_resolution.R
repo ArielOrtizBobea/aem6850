@@ -25,12 +25,12 @@
   misc$box    <- "data_clean/catalog/s2_box_clear_2024.csv"     # made by tools/make_s2_season_2024.R
   misc$passes <- "data_clean/catalog/s2_passes_2024_18TUN.csv"  # made by tools/fetch_sentinel2.R
   misc$acre   <- 4046.86                                       # m2 in one acre
-  # s2 and wc as in scripts 3 and 4 (Reading the image in R; NDVI of cropland and forest in August)
+  # s2 and wc as in scripts 3 and 4 (Reading the Sentinel-2 image in R; NDVI of cropland and forest in August)
   s2 <- rast(misc$s2)
   wc <- rast(misc$wc)
   names(wc) <- "esa"
 
-# 2). Separate water bodies at 10 m ----
+# 2). 406 water bodies in 10 m cells ----
   tm  <- rast(ext(s2), resolution = 10, crs = crs(s2))       # empty raster of 10 m cells
   w10 <- project(wc == 80, tm, method = "near")               # 1 = water, 0 = other
   f10 <- freq(patches(w10, directions = 8, zeroAsNA = TRUE))  # 8: corners touch; zeroAsNA leaves land out
@@ -48,7 +48,7 @@
   # half of the other 405 water bodies at 10 m are smaller than this many acres
   round(median(f10$count[-which.max(f10$count)]) * 100 / 4046.86, 3)
 
-# 4). Clear images of the lake in 2024 ----
+# 4). Few clear images of Cayuga Lake in 2024 ----
   # The cloud share is measured inside our image, from ESA's class for each cell. A pass counts as clear
   # when it covers at least 90% of our image and under 10% of what it covers is cloud.
   bx <- read.csv("data_clean/catalog/s2_box_clear_2024.csv")

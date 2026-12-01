@@ -17,13 +17,13 @@ rm(want, need)
 options(width = 100); terraOptions(progress = 0, memmax = 2)
 
 
-# Reading the drone image in R ----
+# Reading the drone photo in R ----
 mo <- rast("data/drone/willis_corn_trial.tif")
 mo
 mo <- mask(mo, sum(mo) == 0, maskvalues = TRUE)   # black corners become NA
 
 
-# The same field in 10 m and 30 m cells ----
+# 10 m cells hide the corn rows ----
 m10 <- aggregate(mo, fact = 243, fun = "mean", na.rm = TRUE)   # 243 pixels x 4.1 cm = 10 m cells
 m30 <- aggregate(mo, fact = 730, fun = "mean", na.rm = TRUE)   # 730 pixels x 4.1 cm = 30 m cells
 
@@ -34,7 +34,7 @@ n30 <- global(!is.na(m30[[1]]), "sum")[[1]]
 c(cells_10m = n10, cells_30m = n30)
 
 
-# A Census road on the drone image ----
+# The drone photo sits 4 m off the map ----
 rd <- st_read("data_clean/drone/caldwell_roads_near_mosaic.gpkg", quiet = TRUE)
 ln <- st_cast(st_intersection(st_union(rd[rd$FULLNAME == "Pennell St NE", ]),
                               st_as_sfc(st_bbox(ext(mo) - 10, crs = st_crs(rd)))), "LINESTRING")[1]
@@ -63,12 +63,12 @@ off <- do.call(rbind, lapply(c(0.2, 0.5, 0.8), function(fr) {
 off
 
 
-# The image of 15 August 2024 ----
+# Finding a clear Sentinel-2 image ----
 s2_search <- read.csv("data_clean/catalog/s2_search_20240810_20240820.csv")
 print(s2_search[s2_search$tile == "18TUN", c("id", "date", "cloud")], row.names = FALSE)
 
 
-# Reading the image in R ----
+# Reading the Sentinel-2 image in R ----
 s2 <- rast("data/sentinel2/s2_20240815_cayuga_20m.tif")
 s2
 refl <- s2[[1:5]] / 10000                        # reflectance, from 0 to 1
@@ -84,7 +84,7 @@ lake <- project(vect(cbind(-76.715, 42.700), crs = "EPSG:4326"), crs(s2))
 round(extract(refl, lake, ID = FALSE), 4)
 
 
-# True and false colour ----
+# Colour is a choice of three bands ----
 box   <- project(vect(ext(-76.56, -76.44, 42.43, 42.50), crs = "EPSG:4326"), crs(refl))
 south <- crop(refl, box)                                     # the south end of the lake
 par(mfrow = c(1, 2))                                         # two pictures side by side
@@ -140,7 +140,7 @@ z$NDVI <- round(z$NDVI, 2)
 z[z$esa %in% c(10, 40, 80), c("type", "NDVI")]
 
 
-# Separate water bodies at 10 m ----
+# 406 water bodies in 10 m cells ----
 tm  <- rast(ext(s2), resolution = 10, crs = crs(s2))       # empty raster of 10 m cells
 w10 <- project(wc == 80, tm, method = "near")               # 1 = water, 0 = other
 f10 <- freq(patches(w10, directions = 8, zeroAsNA = TRUE))  # 8: corners touch; zeroAsNA leaves land out
@@ -167,7 +167,7 @@ max(f10$count)                                              # cells in the large
 
 
 
-# Clear images of the lake in 2024 ----
+# Few clear images of Cayuga Lake in 2024 ----
 bx <- read.csv("data_clean/catalog/s2_box_clear_2024.csv")
 bx$date  <- as.Date(bx$date)
 bx$clear <- bx$share_box_covered >= 0.9 & bx$share_clear > 0.9
@@ -185,7 +185,7 @@ global(cloud, "sum", na.rm = TRUE)                 # 44
 refl_masked <- mask(refl, cloud, maskvalues = TRUE)
 
 
-# Forest loss in Mexico ----
+# Mexico's forest map misses half the loss ----
 0.49 * 0.34 + 0.012 * 0.66
 
 
@@ -207,7 +207,7 @@ round(c(all = cor(log(sl[, 2]), log(ny$pop2013)),
 max(f10$count) * 100 / 4046.86
 
 
-# Two water indices ----
+# Lake area from two water indices ----
 mndwi <- (refl$B03 - refl$B11) / (refl$B03 + refl$B11)
 ndwi  <- (refl$B03 - refl$B8A) / (refl$B03 + refl$B8A)
 fm <- freq(patches(mndwi > 0, directions = 8, zeroAsNA = TRUE))
@@ -250,7 +250,7 @@ hold  <- lab[test, ]                                            # 60 test points
 table(train$class)
 
 
-# A decision tree on our labels ----
+# A decision tree for land cover ----
 fit <- rpart(class ~ B02 + B03 + B04 + B8A + B11, data = train, method = "class")   # the answer is a class
 par(mar = c(0, 0, 0, 0))                     # no blank margin around the tree
 plot(fit, uniform = TRUE, margin = 0.08)     # uniform: every level of the tree as tall
@@ -296,7 +296,7 @@ round(100 * global(wc20 == 50, "mean", na.rm = TRUE)[[1]], 1)                # E
 #     recompute both correlations (VIIRS with pop2023, the older series with pop2013).
 #  6. Clear images: count the dates under 20% and under 5% cloud in
 #     data_clean/catalog/s2_passes_2024_18TUN.csv (the tile's cloud). Then count the same
-#     inside our image with bx, the table of Clear images of the lake in 2024.
+#     inside our image with bx, the table behind the slide Few clear images of Cayuga Lake in 2024.
 # Land cover
 #  7. The median of each band within ESA's types: zonal(refl, wc20, fun = "median",
 #     na.rm = TRUE). Which band puts built cells (50) furthest from crops (40)?

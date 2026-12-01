@@ -24,7 +24,7 @@
   misc$ny    <- "data_clean/census/ny_counties.gpkg"
   misc$nyc   <- c("Bronx", "Kings", "New York", "Queens", "Richmond")   # New York City's five counties
 
-# 2). Forest loss in Mexico ----
+# 2). Mexico's forest map misses half the loss ----
   # Alix-Garcia & Millimet's numbers: the map shows 49 of 100 real losses, and loss in 1.2 of 100
   # parcel-years with none. With a true share of loss near 34%, the map shows loss in about 17%.
   0.49 * 0.34 + 0.012 * 0.66
