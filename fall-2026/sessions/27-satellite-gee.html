@@ -1,0 +1,2426 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.37">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>AEM 6850 · 27 Google Earth Engine – AEM 6850</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-9e1fa279bf766a6aa9044cbdb2ba542d.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../../styles.css">
+</head>
+
+<body class="nav-sidebar docked quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../fall-2026/sessions/13-landscape.html">Part II — Applications</a></li><li class="breadcrumb-item"><a href="../../fall-2026/sessions/27-satellite-gee.html">27 Google Earth Engine</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../../">AEM 6850</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../fall-2026/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Home</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../fall-2026/syllabus.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Syllabus</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part I — Foundations</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../fall-2026/sessions/01-overview.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"> 1 Overview</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../fall-2026/sessions/02-r-essentials.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"> 2 R essentials I</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../fall-2026/sessions/03-r-essentials-ii.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"> 3 R essentials II</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../fall-2026/sessions/03b-wrangling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">   Wrangling: dplyr</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../fall-2026/sessions/04-basic-plots.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"> 4 Basic plots I</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../fall-2026/sessions/05-basic-plots-ii.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"> 5 Basic plots II</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../fall-2026/sessions/06-how-to-code.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"> 6 How to code</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../fall-2026/sessions/07-git.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"> 7 Version control with git</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../fall-2026/sessions/08-ai-chat.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"> 8 AI I: chatbots</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../fall-2026/sessions/09-ai-code.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"> 9 AI II: coding agents</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../fall-2026/sessions/10-verification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">10 Verification</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../fall-2026/sessions/11-reproducible-project.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">11 Reproducible projects</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../fall-2026/sessions/12-ggplot.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">12 Publication graphics</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part II — Applications</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../fall-2026/sessions/13-landscape.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">13 The data economists use</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../fall-2026/sessions/14-apis.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">14 Channels I: APIs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../fall-2026/sessions/15-scraping.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">15 Channels II: scraping</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../fall-2026/sessions/16-text-regex.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">16 Text I: regex</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../fall-2026/sessions/17-text-llms.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">17 Text II: LLMs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../fall-2026/sessions/18-documents.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">18 Documents &amp; scans</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../fall-2026/sessions/19-audio.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">19 Audio I: speech to text</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../fall-2026/sessions/20-audio-ii.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">20 Audio II: tone &amp; emotion</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../fall-2026/sessions/21-photos.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">21 Photographs I</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../fall-2026/sessions/22-photos-ii.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">22 Photographs II</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../fall-2026/sessions/23-spatial-vector.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">23 Spatial I: vectors</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../fall-2026/sessions/24-spatial-rasters.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">24 Spatial II: rasters</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../fall-2026/sessions/25-radar-lidar.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">25 Radar &amp; LiDAR</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../fall-2026/sessions/26-satellite-local.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">26 Drone &amp; satellite imagery</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../fall-2026/sessions/27-satellite-gee.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">27 Google Earth Engine</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../fall-2026/sessions/28-moving-forward.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">28 Moving forward</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../fall-2026/assignments.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Homework</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../fall-2026/assignments/hw01-air.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1 How bad was the air?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../fall-2026/assignments/hw02-wind.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2 What was the wind doing?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../fall-2026/assignments/hw03-corn-forecast.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">3 Did the May forecast survive the summer?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../fall-2026/assignments/hw04-climate-hedging.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">4 How often do climate stories hedge on the science?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../fall-2026/assignments/hw05-justices-speech.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">5 Do justices speak differently to the side they vote against?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../fall-2026/assignments/hw06-wildfire-damage.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">6 Can a model trained on one wildfire predict which homes another destroyed?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../fall-2026/assignments/hw07-hurricane-forecasts.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">7 Have hurricane forecasts become more accurate?</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../fall-2026/resources.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Resources</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../fall-2026/resources.html#stata" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Coming from Stata</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../fall-2026/resources.html#r" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Learning R</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../fall-2026/resources.html#economists" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Coding guides</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../fall-2026/resources.html#unstuck" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Getting unstuck</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#objectives" id="toc-objectives" class="nav-link active" data-scroll-target="#objectives">Objectives</a></li>
+  <li><a href="#plan" id="toc-plan" class="nav-link" data-scroll-target="#plan">Plan for today</a></li>
+  <li><a href="#part-what" id="toc-part-what" class="nav-link" data-scroll-target="#part-what">1 · What Earth Engine is</a>
+  <ul class="collapse">
+  <li><a href="#landsat" id="toc-landsat" class="nav-link" data-scroll-target="#landsat">Earth Engine began with free Landsat images</a></li>
+  <li><a href="#launch" id="toc-launch" class="nav-link" data-scroll-target="#launch">Google announces Earth Engine in 2010</a></li>
+  <li><a href="#what-ee" id="toc-what-ee" class="nav-link" data-scroll-target="#what-ee">What Earth Engine is</a></li>
+  <li><a href="#global-forest" id="toc-global-forest" class="nav-link" data-scroll-target="#global-forest">A global map of forest change</a></li>
+  <li><a href="#global-water" id="toc-global-water" class="nav-link" data-scroll-target="#global-water">A global map of surface water</a></li>
+  <li><a href="#request" id="toc-request" class="nav-link" data-scroll-target="#request">How Earth Engine runs a script</a></li>
+  <li><a href="#need" id="toc-need" class="nav-link" data-scroll-target="#need">The Earth Engine Code Editor</a></li>
+  <li><a href="#tasks" id="toc-tasks" class="nav-link" data-scroll-target="#tasks">Common tasks in Earth Engine</a></li>
+  </ul></li>
+  <li><a href="#part-when" id="toc-part-when" class="nav-link" data-scroll-target="#part-when">2 · When to use Earth Engine</a>
+  <ul class="collapse">
+  <li><a href="#tests" id="toc-tests" class="nav-link" data-scroll-target="#tests">Three tests for Earth Engine</a></li>
+  <li><a href="#replaced" id="toc-replaced" class="nav-link" data-scroll-target="#replaced">Datasets get new versions</a></li>
+  <li><a href="#limits" id="toc-limits" class="nav-link" data-scroll-target="#limits">Two ways to run a script</a></li>
+  </ul></li>
+  <li><a href="#part-uses" id="toc-part-uses" class="nav-link" data-scroll-target="#part-uses">3 · Uses in economics</a>
+  <ul class="collapse">
+  <li><a href="#reviews" id="toc-reviews" class="nav-link" data-scroll-target="#reviews">What 443 Earth Engine papers studied</a></li>
+  <li><a href="#averaging" id="toc-averaging" class="nav-link" data-scroll-target="#averaging">Averaging a dataset over zip codes or plots</a></li>
+  <li><a href="#taylor" id="toc-taylor" class="nav-link" data-scroll-target="#taylor">Wetlands and flood damage</a></li>
+  <li><a href="#new-maps" id="toc-new-maps" class="nav-link" data-scroll-target="#new-maps">Building a new map in Earth Engine</a></li>
+  <li><a href="#michler" id="toc-michler" class="nav-link" data-scroll-target="#michler">Flood-tolerant rice in Bangladesh</a></li>
+  <li><a href="#built-maps" id="toc-built-maps" class="nav-link" data-scroll-target="#built-maps">Maps others built in Earth Engine</a></li>
+  </ul></li>
+  <li><a href="#part-catalog" id="toc-part-catalog" class="nav-link" data-scroll-target="#part-catalog">4 · Finding public datasets</a>
+  <ul class="collapse">
+  <li><a href="#catalog" id="toc-catalog" class="nav-link" data-scroll-target="#catalog">The public data catalog</a></li>
+  <li><a href="#dataset-page" id="toc-dataset-page" class="nav-link" data-scroll-target="#dataset-page">Reading a dataset page</a></li>
+  <li><a href="#datasets" id="toc-datasets" class="nav-link" data-scroll-target="#datasets">Datasets economists use</a></li>
+  <li><a href="#exercise-1" id="toc-exercise-1" class="nav-link" data-scroll-target="#exercise-1">Exercise 1</a></li>
+  <li><a href="#community" id="toc-community" class="nav-link" data-scroll-target="#community">Publisher and community catalogs</a></li>
+  </ul></li>
+  <li><a href="#part-golf" id="toc-part-golf" class="nav-link" data-scroll-target="#part-golf">5 · An application to golf in Las Vegas</a>
+  <ul class="collapse">
+  <li><a href="#budget" id="toc-budget" class="nav-link" data-scroll-target="#budget">The Las Vegas golf water budget</a></li>
+  <li><a href="#step-1" id="toc-step-1" class="nav-link" data-scroll-target="#step-1">Step 1. Find the OpenET dataset</a></li>
+  <li><a href="#step-2" id="toc-step-2" class="nav-link" data-scroll-target="#step-2">Step 2. Upload the course outlines</a></li>
+  <li><a href="#step-3" id="toc-step-3" class="nav-link" data-scroll-target="#step-3">Step 3. Filter OpenET to the courses</a></li>
+  <li><a href="#step-3b" id="toc-step-3b" class="nav-link" data-scroll-target="#step-3b">Step 3, continued. Average inside each outline</a></li>
+  <li><a href="#step-4" id="toc-step-4" class="nav-link" data-scroll-target="#step-4">Step 4. Press Run</a></li>
+  <li><a href="#step-5" id="toc-step-5" class="nav-link" data-scroll-target="#step-5">Step 5. Read the Console</a></li>
+  <li><a href="#step-6" id="toc-step-6" class="nav-link" data-scroll-target="#step-6">Step 6. Click the map</a></li>
+  <li><a href="#step-7" id="toc-step-7" class="nav-link" data-scroll-target="#step-7">Step 7. Export the table</a></li>
+  <li><a href="#script-agent" id="toc-script-agent" class="nav-link" data-scroll-target="#script-agent">The same steps from a script</a></li>
+  <li><a href="#table-r" id="toc-table-r" class="nav-link" data-scroll-target="#table-r">The table in R</a></li>
+  <li><a href="#by-month" id="toc-by-month" class="nav-link" data-scroll-target="#by-month">Water by month</a></li>
+  <li><a href="#badlands" id="toc-badlands" class="nav-link" data-scroll-target="#badlands">Badlands before and after it closed</a></li>
+  <li><a href="#by-year" id="toc-by-year" class="nav-link" data-scroll-target="#by-year">Each course, year by year, against the land around it</a></li>
+  <li><a href="#outline-mix" id="toc-outline-mix" class="nav-link" data-scroll-target="#outline-mix">Unwatered ground inside the outlines</a></li>
+  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary">Summary</a></li>
+  <li><a href="#practice" id="toc-practice" class="nav-link" data-scroll-target="#practice">Practice</a></li>
+  <li><a href="#reference" id="toc-reference" class="nav-link" data-scroll-target="#reference">Quick reference</a></li>
+  <li><a href="#sources" id="toc-sources" class="nav-link" data-scroll-target="#sources">Sources</a></li>
+  </ul></li>
+  </ul>
+<div class="quarto-alternate-formats"><h2>Other Formats</h2><ul><li><a href="27-satellite-gee-slides.html"><i class="bi bi-file-slides"></i>RevealJS</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../fall-2026/sessions/13-landscape.html">Part II — Applications</a></li><li class="breadcrumb-item"><a href="../../fall-2026/sessions/27-satellite-gee.html">27 Google Earth Engine</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">27 · Google Earth Engine</h1>
+<p class="subtitle lead">Thursday, Dec 3, 2026</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><a href="27-satellite-gee-slides.html">Slides</a> · <a href="27-satellite-gee.R">Live script</a> · <a href="https://github.com/ArielOrtizBobea/aem6850/blob/main/fall-2026/sessions/27-satellite-gee.qmd">Source</a> · <a href="data/27-satellite-gee.zip">the project</a></p>
+<p>In this session we meet Google Earth Engine. It is a Google service that holds satellite archives and runs your code on the computers that store them. We see where it came from, when it is worth using, and what you give up by using it. We read how economists have used it, and we find datasets in its public catalog. Last, we follow one Earth Engine script step by step. It measures the water that leaves 39 Las Vegas golf courses each month, and we turn its table into yearly figures in R.</p>
+<p><strong>The project.</strong> Download the <a href="data/27-satellite-gee.zip">zip on this page</a> (about 2 MB), unzip it and open <code>27-satellite-gee.Rproj</code>. R then starts in the project folder, and every path on the slides is relative to it. The R code on the slides uses base R only. Practice task 6 installs <code>sf</code>, <code>terra</code> and <code>exactextractr</code> if they are missing. The Earth Engine script, <code>code/1_golf_et.js</code>, runs in Google’s Code Editor and needs an account. Its table ships in <code>data/</code>, so you need no account, key or network to run the R code. The folder’s <code>README.md</code> says where each file came from and under what licence.</p>
+<section id="objectives" class="level2">
+<h2 class="anchored" data-anchor-id="objectives">Objectives</h2>
+<p>After the 42 minutes you can:</p>
+<ol type="1">
+<li>Say what Google Earth Engine is and how it came about.</li>
+<li>Explain how it works. The script describes a computation, Google’s computers run it where the images are stored, and only the result comes back.</li>
+<li>Decide when a question needs Earth Engine, and weigh what you give up by using it.</li>
+<li>Name the uses economists make of it most often, and a few rarer ones.</li>
+<li>Find a public dataset in the catalog and read its page for pixel size, dates, units and terms of use.</li>
+<li>Read a short script that filters a collection of images and averages it inside your own polygons.</li>
+</ol>
+<p>This session leaves out writing and debugging Earth Engine code yourself, training a classifier on Google’s computers, exporting images, and setting up the R and Python clients.</p>
+</section>
+<section id="plan" class="level2">
+<h2 class="anchored" data-anchor-id="plan">Plan for today</h2>
+<div class="slide-text">
+<p>What we are going to do today</p>
+<ol type="1">
+<li><strong>What Earth Engine is</strong><br>
+<span class="topics">Free Landsat images · what Earth Engine is · the Code Editor · common tasks</span></li>
+<li><strong>When to use Earth Engine</strong><br>
+<span class="topics">Three tests · new versions of datasets · two ways to run a script</span></li>
+<li><strong>Uses in economics</strong><br>
+<span class="topics">What 443 papers studied · averaging over zip codes · new maps</span></li>
+<li><strong>Finding public datasets</strong><br>
+<span class="topics">The catalog · a dataset page · Exercise 1</span></li>
+<li><strong>An application to golf in Las Vegas</strong><br>
+<span class="topics">Golf water budgets · seven steps · the table in R</span></li>
+</ol>
+</div>
+<p><span class="source">Today’s code and data are in <a href="data/27-satellite-gee.zip">27-satellite-gee.zip</a> (about 2 MB). You need no Earth Engine account today. We learn when a question needs Earth Engine, and we read one script that uses it. We leave aside writing your own Earth Engine code.</span></p>
+<div class="notes">
+<p>Clock: part 1 at minute 1, part 2 at 9, part 3 at 15, part 4 at 23, Exercise 1 from 26.5 to 29.5, part 5 at 30, the Run at about 34, the R slides from 38, Summary at 41.</p>
+</div>
+</section>
+<section id="part-what" class="level1">
+<h1>1 · What Earth Engine is</h1>
+<section id="landsat" class="level2">
+<h2 class="anchored" data-anchor-id="landsat">Earth Engine began with free Landsat images</h2>
+<div class="columns">
+<div class="column" style="width:48%;">
+<div class="slide-text">
+<p>In 2008 the US government made every Landsat image free. After 2008, users downloaded 5,775 scenes a day, up from 53.</p>
+<ul>
+<li>A scene is one Landsat image, about 185 km across. Its pixels, or cells, are 30 m wide (80 m before 1982).</li>
+<li><a href="https://www.usgs.gov/landsat-missions">Landsat</a> satellites have photographed the Earth since 1972. The US Geological Survey (USGS) keeps every image in one archive.</li>
+<li><a href="https://www.usgs.gov/landsat-missions/landsat-8">One satellite</a> photographs the same ground every 16 days. With two satellites in orbit, we get an image every 8 days.</li>
+</ul>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/27-satellite-gee/f05_landsat_bars.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%"></p>
+</figure>
+</div>
+<p><span class="source">From USGS, <a href="https://www.usgs.gov/news/free-open-landsat-data-unleashed-power-remote-sensing-decade-ago">“Free and open Landsat data unleashed the power of remote sensing a decade ago”</a>.</span></p>
+</div>
+</div>
+<p>USGS signed the free-data policy in January 2008 and announced it in April 2008. The older Landsat images were released by the end of that year. In the 2009 fiscal year, users downloaded more than 1 million scenes. USGS charged for scenes before 2008.</p>
+<p><strong>Landsat in space and time</strong> (USGS mission pages, read 2 December 2026). Landsat 1 to 3 (1972 to 1983) carried a scanner with 80 m pixels. Landsat 4 and 5 (1982 to 2013) and Landsat 7 (from 1999) record 30 m pixels, with a 15 m black-and-white band on Landsat 7. Landsat 8 (2013) and Landsat 9 (2021) record 30 m pixels and a thermal band at 100 m. Each satellite repeats its path every 16 days, and Landsat 9 flies 8 days offset from Landsat 8. A scene covers a swath 185 km wide. In 2020 USGS stated that over 10 million Landsat scenes were available for download.</p>
+</section>
+<section id="launch" class="level2">
+<h2 class="anchored" data-anchor-id="launch">Google announces Earth Engine in 2010</h2>
+<div class="slide-text">
+<p>Google copied the Landsat archive onto its own computers. In December 2010, Google <a href="https://blog.google/outreach-initiatives/sustainability/introducing-google-earth-engine/">announced</a> Earth Engine at the UN climate conference in Cancún, Mexico.</p>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/27-satellite-gee/f01_timeline.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%"></p>
+</figure>
+</div>
+<div class="slide-text">
+<ul>
+<li>Google says Earth Engine holds “over eighty petabytes” of data (<a href="https://earthengine.google.com/">home page</a>, read 30 November 2026). A petabyte is a million gigabytes.</li>
+<li><a href="https://doi.org/10.1016/j.rse.2017.06.031">Gorelick et al.&nbsp;(Remote Sensing of Environment, 2017)</a> describe Earth Engine. Google asks users to cite it in its <a href="https://earthengine.google.com/faq/">FAQ</a>.</li>
+<li>OpenAlex, a free index of research papers, counted 18,481 papers citing Gorelick et al.&nbsp;on 2 December 2026.</li>
+</ul>
+</div>
+<p>Earth Engine stays free for research, teaching and nonprofit use. In June 2022 Google <a href="https://blog.google/products-and-platforms/products/earth/introducing-earth-engine-for-governments-and-businesses/">opened it to businesses</a> as a paid service. Every request now goes through a Google Cloud project that is registered for commercial or noncommercial use. The catalog’s home page says the archive holds “more than forty years of historical imagery”.</p>
+</section>
+<section id="what-ee" class="level2">
+<h2 class="anchored" data-anchor-id="what-ee">What Earth Engine is</h2>
+<div class="slide-text">
+<p>Earth Engine stores satellite and map data. Google’s computers run your code on that data.</p>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/27-satellite-gee/f12_what_ee.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:96.0%"></p>
+</figure>
+</div>
+<div class="slide-text">
+<ul>
+<li>Google copies public archives such as Landsat into its catalog.</li>
+<li>Publishers such as OpenET keep their own datasets in Earth Engine. You can upload yours too.</li>
+<li>Earth Engine is free for research, teaching and nonprofit work. Businesses pay through Google Cloud.</li>
+</ul>
+</div>
+<p><strong>Accounts.</strong> Every request goes through a Google Cloud project registered for one of two uses. A noncommercial project is free; Google asks a few questions about the work before it approves it, and gives it a monthly allowance of computing time, as Google’s <a href="https://developers.google.com/earth-engine/guides/noncommercial_tiers">page on noncommercial use</a> describes. A commercial project is billed through Google Cloud like any other cloud service. Both reach the same data and the same functions.</p>
+<p><strong>Publishers.</strong> A publisher is an organisation that keeps its own datasets in Earth Engine, such as OpenET or the Malaria Atlas Project. Google’s <a href="https://developers.google.com/earth-engine/datasets/publisher">publisher page</a> lists them. A publisher’s data must be openly licensed, and the publisher commits to keep it up to date.</p>
+</section>
+<section id="global-forest" class="level2">
+<h2 class="anchored" data-anchor-id="global-forest">A global map of forest change</h2>
+<div class="slide-text">
+<p>Hansen and coauthors used Earth Engine to map forest loss and gain across the world. Their map has pixels 30&nbsp;m wide.</p>
+</div>
+<div class="columns">
+<div class="column" style="width:64%;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/27-satellite-gee/f09_hansen.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%"></p>
+</figure>
+</div>
+<p><span class="source">The map shows Rondônia, a state in the Brazilian Amazon. I drew the current version of Hansen et al.’s map in Earth Engine. Red is forest lost from 2001 to 2025.</span></p>
+</div><div class="column" style="width:34%;">
+<div class="slide-text">
+<ul>
+<li><a href="https://doi.org/10.1126/science.1244693">Hansen et al.&nbsp;(Science, 2013)</a> mapped forest from 2000 to 2012 with over 650,000 Landsat images.</li>
+<li>Hansen’s team updates the map every year. It is in Earth Engine’s catalog.</li>
+<li>On 2 December 2026, OpenAlex counted 14,396 papers citing Hansen et al.</li>
+</ul>
+</div>
+</div>
+</div>
+<p>The authors’ own post on Google’s research blog says Hansen’s map took “one million CPU-core hours on 10,000 computers in parallel”. The map on the slide uses Hansen et al.’s current version, with the ID <code>UMD/hansen/global_forest_change_2025_v1_13</code>. Its loss year runs to 2025. OpenAlex is a free index of scholarly papers; Crossref counted 10,237 citing works the same day. Neither the University of Maryland nor Global Forest Watch publishes a count of downloads of the map.</p>
+</section>
+<section id="global-water" class="level2">
+<h2 class="anchored" data-anchor-id="global-water">A global map of surface water</h2>
+<div class="slide-text">
+<p>Pekel and coauthors used Earth Engine to map the world’s surface water each month since 1984.</p>
+</div>
+<div class="columns">
+<div class="column" style="width:58%;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/27-satellite-gee/f11_lake_mead.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:92.0%"></p>
+</figure>
+</div>
+<p><span class="source">Lake Mead is a reservoir on the Colorado River, east of Las Vegas. It lies on the Nevada–Arizona border (<a href="https://www.google.com/maps/place/Lake+Mead/@36.25,-114.55,10z/data=!3m1!1e3">zoom in on Google Maps</a>). I drew the change from 1984 to 2021 in Earth Engine. Source: EC JRC/Google.</span></p>
+</div><div class="column" style="width:40%;">
+<div class="slide-text">
+<ul>
+<li><a href="https://doi.org/10.1038/nature20584">Pekel et al.&nbsp;(Nature, 2016)</a> used 3 million Landsat scenes.</li>
+<li>One computer would have taken 1,212 years. Earth Engine took 45 days.</li>
+<li>About 36% of the area Lake Mead covered in 1984 was land by 2021.</li>
+<li>On 2 December 2026, OpenAlex counted 6,289 papers citing Pekel et al.</li>
+</ul>
+</div>
+</div>
+</div>
+<p>The 1,212 years and the 45 days come from the Methods of Pekel et al., whose map used 3,066,102 Landsat scenes from March 1984 to October 2015. The current version, <code>JRC/GSW1_4/GlobalSurfaceWater</code>, runs from 1984 to 2021. Its band <code>transition</code> compares the first year with the last. Around Lake Mead, read at 60 m, 315 square kilometres were water in both years, 199 were water in 1984 and land by 2021, and 36 turned from water all year to water some months. The 36% is 199 out of those 550. Crossref counted 5,066 citing works the same day. The European Commission’s Joint Research Centre publishes no count of downloads.</p>
+</section>
+<section id="request" class="level2">
+<h2 class="anchored" data-anchor-id="request">How Earth Engine runs a script</h2>
+<div class="slide-text">
+<p>Your script describes the work. Google runs it on the computers that store the images.</p>
+<ul>
+<li>Today’s example is the water that evaporates from 39 Las Vegas golf courses each month.</li>
+<li>Evapotranspiration is the water that leaves soil and plants as vapour. OpenET publishes estimates of it in cells 30 m wide.</li>
+</ul>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/27-satellite-gee/f02_request.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%"></p>
+</figure>
+</div>
+<p><span class="source">Google runs the script only when it asks for a result, such as a printed table, a map layer or an export. Google’s guide calls this <a href="https://developers.google.com/earth-engine/guides/deferred_execution">“deferred execution”</a>. The numbers are from my run of our 39-line script.</span></p>
+<p><strong>What the numbers on the picture are.</strong> One OpenET image over Las Vegas is 19,000 × 30,000 cells, 570 million in all. One band of it takes 1.1 GB at 16 bits a cell. The 84 monthly images of 2019 to 2025 come to about 96 GB. The table that came back has 3,276 rows (39 courses × 84 months) and takes 206 KB. In the Code Editor the run took about 3 seconds.</p>
+<p><strong>Client and server objects.</strong> In the Code Editor, a line such as <code>var et = ee.ImageCollection(...)</code> does not load any images. It builds a description of the work, a “server object” that lives on Google’s side. Google runs the description only when the script asks for a result: a <code>print()</code>, a layer on the map, or an export. Google’s guide calls this deferred execution.</p>
+<p><strong>Why <code>map()</code> replaces a loop.</strong> A <code>for</code> loop in R runs on your computer, one step at a time. In Earth Engine the loop would run in your browser and send one request per month. <code>map()</code> instead hands Google the whole job at once, so Google’s computers do the 84 months side by side.</p>
+</section>
+<section id="need" class="level2">
+<h2 class="anchored" data-anchor-id="need">The Earth Engine Code Editor</h2>
+<div class="slide-text">
+<p>The Code Editor is the web page where you write and run Earth Engine scripts. It has five areas.</p>
+</div>
+<div class="r-stack">
+<p><img src="figures/27-satellite-gee/s0_tour_1.png" class="img-fluid" style="width:82.0%"></p>
+<p><img src="figures/27-satellite-gee/s0_tour_2.png" class="fragment img-fluid" style="width:82.0%"></p>
+<p><img src="figures/27-satellite-gee/s0_tour_3.png" class="fragment img-fluid" style="width:82.0%"></p>
+<p><img src="figures/27-satellite-gee/s0_tour_4.png" class="fragment img-fluid" style="width:82.0%"></p>
+<p><img src="figures/27-satellite-gee/s0_tour_5.png" class="fragment img-fluid" style="width:82.0%"></p>
+</div>
+<p><span class="source">I ran our golf script in the Code Editor in my account. You need no account today, because you only read the script.</span></p>
+<p>I captured the screens in this session in December 2026. The interface changes from time to time, and the steps stay the same.</p>
+<p><strong>Registering after class.</strong> You need three things.</p>
+<ol type="1">
+<li>A Google account.</li>
+<li>A Google Cloud project registered for noncommercial use of Earth Engine. Google asks a few short questions about your work before it approves the project. <a href="https://developers.google.com/earth-engine/guides/access">Google’s page on access</a> walks through the steps.</li>
+<li>A browser. Open <a href="https://code.earthengine.google.com" class="uri">https://code.earthengine.google.com</a>, paste <code>code/1_golf_et.js</code> from the zip into the script area, and press Run.</li>
+</ol>
+<p><strong>The documentation inside the Code Editor.</strong> The Docs tab, at the top left, explains every function. Here is its entry for <code>reduceRegions()</code>, the function our script uses to average inside each outline.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/27-satellite-gee/s8_docs_half.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:70.0%"></p>
+</figure>
+</div>
+</section>
+<section id="tasks" class="level2">
+<h2 class="anchored" data-anchor-id="tasks">Common tasks in Earth Engine</h2>
+<div class="slide-text">
+<p>Most Earth Engine scripts pick images, compute a value in each image, combine the images and average the result inside polygons.</p>
+</div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 54%">
+<col style="width: 45%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task</th>
+<th style="text-align: left;">Function</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Keep the images of some dates and places</td>
+<td style="text-align: left;"><code>filterDate()</code>, <code>filterBounds()</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Compute a greenness index (NDVI) from two bands</td>
+<td style="text-align: left;"><code>normalizedDifference()</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Hide cloudy pixels using the image’s cloud band</td>
+<td style="text-align: left;"><code>updateMask()</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Combine many images into one, such as a summer median</td>
+<td style="text-align: left;"><code>median()</code>, <code>mean()</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Average inside your own polygons</td>
+<td style="text-align: left;"><code>reduceRegions()</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Train a classifier on labelled points</td>
+<td style="text-align: left;"><code>ee.Classifier.smileRandomForest()</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Save a table or an image as a file</td>
+<td style="text-align: left;"><code>Export.table.toDrive()</code>, <code>Export.image.toDrive()</code></td>
+</tr>
+</tbody>
+</table>
+<p><span class="source">A band is one layer of an image, such as red or near-infrared light. A classifier is a model that sorts pixels into classes, such as crop and forest. Earth Engine runs only its own functions. For a regression in R, export the numbers first. The Docs tab of the Code Editor and Google’s <a href="https://developers.google.com/earth-engine/apidocs">function reference</a> explain each one. Our golf script uses <code>filterDate()</code>, <code>filterBounds()</code>, <code>reduceRegions()</code> and <code>Export.table.toDrive()</code>.</span></p>
+</section>
+</section>
+<section id="part-when" class="level1">
+<h1>2 · When to use Earth Engine</h1>
+<section id="tests" class="level2">
+<h2 class="anchored" data-anchor-id="tests">Three tests for Earth Engine</h2>
+<div class="slide-text">
+<p>Earth Engine pays off when you need many images or a large area. The data must be in Google’s catalog, and the output must be small.</p>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/27-satellite-gee/f06_three_tests.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%"></p>
+</figure>
+</div>
+<div class="slide-text">
+<ul>
+<li>One image of one field is quicker on your computer.</li>
+<li>You must upload your own drone photos first, as Step 2 does for the golf outlines.</li>
+<li>Summarise a 10 m land map of the US in Earth Engine before you download it.</li>
+</ul>
+</div>
+<p><span class="source">I drew the tests from Google’s guides <a href="https://developers.google.com/earth-engine/guides/processing_environments">“Processing environments”</a> and <a href="https://developers.google.com/earth-engine/guides/debugging">“Debugging”</a>, and I chose the cases.</span></p>
+<p><strong>Other services.</strong> Earth Engine is one of several places that hold satellite archives next to computers.</p>
+<ul>
+<li>Microsoft’s Planetary Computer serves its data through a public catalog and an API, read from Python or R.</li>
+<li>The Copernicus Data Space Ecosystem gives free access to the Sentinel archive, with quotas for each user. It runs openEO, an interface whose R client is the CRAN package <code>openeo</code>.</li>
+<li>Many archives publish a STAC catalog, a standard list of images with their dates and addresses. In R, <code>rstac</code> searches such a catalog and <code>terra</code> reads the images it points to.</li>
+</ul>
+</section>
+<section id="replaced" class="level2">
+<h2 class="anchored" data-anchor-id="replaced">Datasets get new versions</h2>
+<div class="slide-text">
+<p>The makers of a dataset release new versions, and Google gives each one its own ID. The same script can then give a different number.</p>
+<ul>
+<li>Hansen’s forest map gets a new version every year. The current one runs to
+<ol start="2025" type="1">
+<li></li>
+</ol></li>
+<li>The surface-water map went from version 1.0, which ran to 2015, to version 1.4, which runs to 2021.</li>
+<li>OpenET went from version 2.0 to 2.1. For one Las Vegas golf course in July 2023, they give 151.8 mm and 152.6 mm.</li>
+<li>So keep the table, the dataset ID and the date of your run.</li>
+</ul>
+</div>
+<p><span class="source">I read the versions on the catalog pages on 1 December 2026. I measured the two OpenET numbers in my account.</span></p>
+<p><strong>How the catalog marks an old version.</strong> The old version’s page adds “[deprecated]” to its title and names the new ID.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/27-satellite-gee/c_deprecated.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%"></p>
+</figure>
+</div>
+<p><strong>The OpenET collections.</strong> Three IDs point to OpenET’s monthly ensemble.</p>
+<ul>
+<li><code>OpenET/ENSEMBLE/CONUS/GRIDMET/MONTHLY/v2_0</code> is the old address. Its page is marked deprecated and names its successor.</li>
+<li><code>projects/openet/assets/ensemble/conus/gridmet/monthly/v2_0</code> holds the same data at OpenET’s own address.</li>
+<li><code>projects/openet/assets/ensemble/conus/gridmet/monthly/v2_1</code> is the reprocessed collection our script uses. OpenET calls it “a reprocessed and updated version” with “noticeable differences”.</li>
+</ul>
+<p>The 151.8 mm and 152.6 mm come from my first test run, on Wynn’s outline before cleaning. Keep the table that a script returns, with the ID and the date of the run, so you can repeat the analysis on the same numbers.</p>
+</section>
+<section id="limits" class="level2">
+<h2 class="anchored" data-anchor-id="limits">Two ways to run a script</h2>
+<div class="slide-text">
+<p>Run and wait to check a step. Export to keep a file or for jobs over five minutes.</p>
+</div>
+<div class="columns">
+<div class="column" style="width:49%;">
+<div class="slide-text">
+<p><strong>Run and wait</strong></p>
+<ul>
+<li>Press Run. The result appears in the Console and on the map.</li>
+<li>Google stops the run after about five minutes.</li>
+<li>Example: our script printed “Images 84” in about 3 seconds.</li>
+</ul>
+</div>
+</div><div class="column" style="width:49%;">
+<div class="slide-text">
+<p><strong>Export</strong></p>
+<ul>
+<li>The script calls <code>Export.table.toDrive()</code>. You start it in Tasks.</li>
+<li>The task runs for up to ten days, then writes a file to Google Drive.</li>
+<li>Example: all 3,276 rows of our table, saved as a CSV file for R.</li>
+</ul>
+</div>
+</div>
+</div>
+<p><span class="source">A run that waits more than five minutes stops with the error “Computation timed out”. The page shows the example from <a href="https://developers.google.com/earth-engine/guides/debugging">Google’s debugging guide</a>.</span></p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/27-satellite-gee/c_timeout.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%"></p>
+</figure>
+</div>
+<p>The script in Google’s debugging guide counts the 100 m cells over the whole Earth. It runs too long and stops with this error.</p>
+<p>Only Google decides which datasets the catalog holds and who may use Earth Engine. Exports can also go to Google Cloud Storage or to your own assets.</p>
+<p>Free accounts also get a monthly allowance of computing time, as Google states on its access pages. Past the allowance, work continues more slowly.</p>
+<p><strong>Documented limits and their errors.</strong> Google’s <a href="https://developers.google.com/earth-engine/guides/debugging">debugging guide</a> and <a href="https://developers.google.com/earth-engine/guides/best_practices">best practices</a> name the errors you meet most often, each with a fix.</p>
+<ul>
+<li><em>Computation timed out.</em> An interactive request waited about five minutes. Raising <code>maxPixels</code> does not help. Run the job as an export task instead.</li>
+<li><em>User memory limit exceeded.</em> The inputs for one output tile did not fit in memory. Reduce the collection first, for example with <code>mean()</code>, or raise <code>tileScale</code> (up to 16).</li>
+<li><em>Too many concurrent aggregations.</em> This usually comes from <code>reduceRegion()</code> inside <code>map()</code>. Export a feature collection instead.</li>
+<li><em>Collection query aborted after accumulating over 5000 elements.</em> <code>print()</code> shows at most 5,000 elements. Use <code>filter()</code> or <code>limit()</code> before printing.</li>
+<li><em>Too many pixels.</em> <code>reduceRegion()</code> stops at 10 million pixels by default. Set <code>maxPixels</code>, <code>bestEffort</code> or a coarser <code>scale</code>.</li>
+</ul>
+</section>
+</section>
+<section id="part-uses" class="level1">
+<h1>3 · Uses in economics</h1>
+<section id="reviews" class="level2">
+<h2 class="anchored" data-anchor-id="reviews">What 443 Earth Engine papers studied</h2>
+<div class="columns">
+<div class="column" style="width:48%;">
+<div class="slide-text">
+<p>Most papers that use Earth Engine study plants, crops or water. The authors of these reviews made no group for economics.</p>
+<ul>
+<li><a href="https://doi.org/10.1109/JSTARS.2020.3021052">Amani et al.&nbsp;(IEEE Journal of Selected Topics in Applied Earth Observations and Remote Sensing, 2020)</a> sorted 443 papers into ten groups. Vegetation had 90 papers, agriculture 77 and hydrology (water) 68.</li>
+<li><a href="https://doi.org/10.3390/rs10101509">Kumar &amp; Mutanga (Remote Sensing, 2018)</a> found Landsat in 53% of 300 papers. MODIS, a NASA sensor that images the whole Earth every day, was in 27%.</li>
+</ul>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/27-satellite-gee/f03_uses.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%"></p>
+</figure>
+</div>
+<p><span class="source">Amani et al.&nbsp;counted papers from 2010 to May 2020 by topic. I redrew their Figure 8.</span></p>
+</div>
+</div>
+<p><span class="source"><a href="https://doi.org/10.1257/jep.30.4.171">Donaldson &amp; Storeygard (Journal of Economic Perspectives, 2016)</a> review satellite data in economics. They name Earth Engine once (page 177), as one of three reasons economists took up satellite data.</span></p>
+<p>Amani et al.&nbsp;read 450 articles from 150 journals and dropped seven reviews. They put each paper in one group only. Kumar &amp; Mutanga read 300 papers from 2010 to mid-2017 and counted the images each used: Landsat 159, MODIS 80, Sentinel 19. A later count of 2,800 documents, up to 2022, found Landsat in 46% and Sentinel in 33% (<a href="https://doi.org/10.3390/rs15143675">Velastegui-Montoya et al., Remote Sensing, 2023</a>). Donaldson &amp; Storeygard list Earth Engine as one of three reasons economists have learned to use satellite data.</p>
+</section>
+<section id="averaging" class="level2">
+<h2 class="anchored" data-anchor-id="averaging">Averaging a dataset over zip codes or plots</h2>
+<div class="columns">
+<div class="column" style="width:58%;">
+<div class="slide-text">
+<p>Economists most often use Earth Engine to average or count a catalog dataset. They do this over zip codes (US postal areas), farm plots or grid cells.</p>
+<ul>
+<li><a href="https://doi.org/10.1086/731080">Araujo, Costa &amp; Garg (Journal of the Association of Environmental and Resource Economists, 2024)</a> studied fires in the Amazon. They counted NASA’s fire detections by cell and week.</li>
+<li><a href="https://doi.org/10.1093/restud/rdag080">Grupp, Mishra, Reynaert &amp; van Benthem (Review of Economic Studies, 2026)</a> studied protected areas in the EU. They averaged Landsat NDVI over 300 m grid cells.</li>
+<li>Our golf example averages OpenET over each course.</li>
+</ul>
+</div>
+</div><div class="column" style="width:40%;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/27-satellite-gee/f10_wynn.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%"></p>
+</figure>
+</div>
+<p><span class="source">Wynn Golf Course in OpenET’s 30 m cells, July 2024 (mean 145.4 mm), and in USDA’s aerial photo of June 2022. The buttons switch layers, show the outline and zoom. <a href="figures/27-satellite-gee/wynn.html">Open in its own tab</a>.</span></p>
+</div>
+</div>
+<p>I sorted the economics papers by what each says it did in Earth Engine. Araujo, Costa &amp; Garg write that the NASA fire data were “Accessed through Gorelick et al.&nbsp;(2017)”, the Earth Engine paper. Grupp et al.&nbsp;write that they used Earth Engine “to transform Landsat surface reflectance imagery to NDVI”. NDVI is a greenness index computed from the red and near-infrared bands.</p>
+</section>
+<section id="taylor" class="level2">
+<h2 class="anchored" data-anchor-id="taylor">Wetlands and flood damage</h2>
+<div class="slide-text">
+<p>Taylor &amp; Druckenmiller used Earth Engine to measure wetland area in every US zip code. Zip codes that lost wetlands had more flood damage.</p>
+</div>
+<div class="columns">
+<div class="column" style="width:46%;">
+<div class="dashes">
+<ul>
+<li><strong>Question:</strong> <a href="https://doi.org/10.1257/aer.20210497">Taylor &amp; Druckenmiller (American Economic Review, 2022)</a> asked how much flood damage US wetlands prevent.</li>
+<li><strong>Method:</strong> They compared changes in flood claims with changes in wetland area.</li>
+<li><strong>Data:</strong> The NLCD land-cover map, with 30 m pixels, 2001 to 2016. Claims paid by US federal flood insurance.</li>
+<li><strong>Result:</strong> Each hectare of wetland lost cost about $1,840 a year in claims.</li>
+</ul>
+</div>
+</div><div class="column" style="width:52%;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/27-satellite-gee/p_taylor_fig1a.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%"></p>
+</figure>
+</div>
+<p><span class="source">Figure 1, panel A, “Wetlands in the United States”, from Taylor &amp; Druckenmiller (American Economic Review, 2022), <a href="https://media.rff.org/documents/3285/Update_WP_21-26.pdf">working-paper version</a>. Blue shows the share of land in wetlands, from 5% to 100%. Green marks gains and red marks losses.</span></p>
+</div>
+</div>
+<p>The online appendix says: “We use Google Earth Engine to access the NLCD”. They counted the woody and emergent herbaceous wetland classes in 2001, 2006, 2011 and 2016, and averaged claims to the National Flood Insurance Program (the federal flood insurance) over five-year windows around each year. The long-difference regressions cover 25,734 zip codes. In developed areas, a lost hectare cost $8,294 a year. The map on the slide shows each area’s wetland share, with gains in green and losses in red.</p>
+</section>
+<section id="new-maps" class="level2">
+<h2 class="anchored" data-anchor-id="new-maps">Building a new map in Earth Engine</h2>
+<div class="slide-text">
+<p>Some economists build their own map in Earth Engine.</p>
+<ul>
+<li>A composite merges images of the same ground from many dates into one cloud-free image.</li>
+<li>A classifier learns from points labelled by hand and labels every other pixel.</li>
+<li><a href="https://doi.org/10.1257/aeri.20210422">Khachiyan et al.&nbsp;(American Economic Review: Insights, 2022)</a> built yearly Landsat composites in Earth Engine. They predicted income from these composites outside Earth Engine.</li>
+<li><a href="https://doi.org/10.1257/app.20230301">Bluhm, Lessmann &amp; Schaudt (American Economic Journal: Applied Economics, 2026)</a> asked whether a city grows after it becomes a regional capital. They mapped buildings from Landsat, 1987 to 2018.</li>
+</ul>
+</div>
+<p>A neural network is a flexible prediction model. Khachiyan et al.&nbsp;write: “Using Google Earth Engine … we construct annual composites of surface reflectance”. Bluhm, Lessmann &amp; Schaudt built their measure from the whole Landsat 5 and 7 archive; their data appendix lists the composites as “Processed using Google Earth Engine”.</p>
+</section>
+<section id="michler" class="level2">
+<h2 class="anchored" data-anchor-id="michler">Flood-tolerant rice in Bangladesh</h2>
+<div class="slide-text">
+<p>Michler et al.&nbsp;mapped rice in Bangladesh each year with a classifier in Earth Engine.</p>
+</div>
+<div class="columns">
+<div class="column" style="width:48%;">
+<div class="dashes">
+<ul>
+<li><strong>Question:</strong> <a href="https://doi.org/10.1016/j.jdeveco.2025.103648">Michler et al.&nbsp;(Journal of Development Economics, 2026)</a> asked whether flood-tolerant rice reduced flood losses.</li>
+<li><strong>Method:</strong> The classifier was a random forest (decision trees that vote). They compared rice greenness in floods before and after the new seed’s release.</li>
+<li><strong>Data:</strong> MODIS images for the rice map, 2002 to 2021. Sentinel-1 radar for the flood maps.</li>
+<li><strong>Result:</strong> In 15% of their 7,520 regressions, the new rice did measurably better in floods. All were moderate floods.</li>
+</ul>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/27-satellite-gee/p_michler_fig3a.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%"></p>
+</figure>
+</div>
+<p><span class="source">Figure 3, panel A, Michler et al., <a href="https://arxiv.org/abs/2409.02201v2">working-paper version</a>. The authors labelled these points by hand as rice or no rice, in three districts. The left panel enlarges one district.</span></p>
+</div>
+</div>
+<p>The figure’s full title is “Construction of Rice Area Maps and Workflow for Flood Maps”. The authors labelled 450 points a year by hand on Google Earth images, in three districts. Their appendix says: “We apply the following process in Google Earth Engine”, and names Earth Engine’s random forest. The forest had 1,000 trees and read MODIS reflectance and EVI at 250 m. EVI is a greenness index like NDVI, used here in place of yield, which no survey measures every year. The flood maps came from a separate model trained on Sentinel-1 radar. The working paper’s abstract states only that they “find evidence of STRV effectiveness”. The results do not hold at the smaller upazila level.</p>
+</section>
+<section id="built-maps" class="level2">
+<h2 class="anchored" data-anchor-id="built-maps">Maps others built in Earth Engine</h2>
+<div class="slide-text">
+<p>Many economists use maps that other researchers built in Earth Engine, such as Hansen’s map of forest loss and Brazil’s MapBiomas.</p>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/27-satellite-gee/c_previews_built.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%"></p>
+</figure>
+</div>
+<p><span class="source">From left: Hansen’s forest loss, Pekel’s surface water, Dynamic World’s land cover and OpenET’s monthly water loss. Dynamic World maps land cover from each new image. I captured these catalog previews on 1 December 2026.</span></p>
+<div class="slide-text">
+<ul>
+<li><a href="https://doi.org/10.1093/restud/rdaf088">Balboni, Burgess &amp; Olken (Review of Economic Studies, 2025)</a> studied fires in tropical forests. They combined fire data with Hansen’s map of forest lost each year.</li>
+<li><a href="https://doi.org/10.1093/restud/rdaf031">Araujo, Costa &amp; Sant’Anna (Review of Economic Studies, 2026)</a> used MapBiomas, Brazil’s yearly land-use map. Their data cover 5.7 billion MapBiomas cells.</li>
+</ul>
+</div>
+<p><strong>The full list of economics papers.</strong> Each paper below says in its text, its appendix or its working paper that it used Earth Engine.</p>
+<ul>
+<li><a href="https://doi.org/10.1257/aer.20210497">Taylor &amp; Druckenmiller (American Economic Review, 2022)</a>. Wetland area by zip code from the NLCD.</li>
+<li><a href="https://doi.org/10.1086/731080">Araujo, Costa &amp; Garg (Journal of the Association of Environmental and Resource Economists, 2024)</a>. NASA fire detections by cell and week.</li>
+<li><a href="https://doi.org/10.1093/restud/rdag080">Grupp, Mishra, Reynaert &amp; van Benthem (Review of Economic Studies, 2026)</a>. Landsat NDVI over the EU.</li>
+<li><a href="https://doi.org/10.1257/app.20210011">Chakravorty, Dar &amp; Emerick (American Economic Journal: Applied Economics, 2023)</a>. Landsat NDVI on rice plots, in one appendix figure: “8 day composites from Landsat available on the Google Earth Engine database”.</li>
+<li><a href="https://doi.org/10.1257/aeri.20210422">Khachiyan et al.&nbsp;(American Economic Review: Insights, 2022)</a>. Yearly Landsat composites.</li>
+<li><a href="https://doi.org/10.1257/app.20230301">Bluhm, Lessmann &amp; Schaudt (American Economic Journal: Applied Economics, 2026)</a>. A built-up index from Landsat.</li>
+<li><a href="https://doi.org/10.1016/j.jdeveco.2025.103648">Michler et al.&nbsp;(Journal of Development Economics, 2026)</a>. A rice map from a random forest trained in Earth Engine.</li>
+<li><a href="https://doi.org/10.1073/pnas.1616919114">Burke &amp; Lobell (PNAS, 2017)</a> and <a href="https://doi.org/10.1093/ajae/aaz051">Lobell et al.&nbsp;(American Journal of Agricultural Economics, 2020)</a>. Satellite images for crop yields, pulled through Earth Engine.</li>
+</ul>
+<p><strong>Papers that use maps built in Earth Engine.</strong> The economics papers below cite the finished maps and do not say they used Earth Engine themselves.</p>
+<ul>
+<li>Hansen’s forest change: <a href="https://doi.org/10.1093/restud/rdaf088">Balboni, Burgess &amp; Olken (Review of Economic Studies, 2025)</a> and <a href="https://doi.org/10.3982/ECTA20608">Hsiao (Econometrica, 2026)</a>.</li>
+<li>MapBiomas: <a href="https://doi.org/10.1093/restud/rdaf031">Araujo, Costa &amp; Sant’Anna (Review of Economic Studies, 2026)</a> and <a href="https://doi.org/10.1093/restud/rdad011">Dias, Rocha &amp; Soares (Review of Economic Studies, 2023)</a>.</li>
+</ul>
+<p><strong>The papers that built the maps.</strong> Each says it ran in Earth Engine.</p>
+<ul>
+<li>Forest change: <a href="https://doi.org/10.1126/science.1244693">Hansen et al.&nbsp;(Science, 2013)</a>.</li>
+<li>Surface water: <a href="https://doi.org/10.1038/nature20584">Pekel et al.&nbsp;(Nature, 2016)</a>, “The expert system was run in Google’s Earth Engine”.</li>
+<li>MapBiomas: <a href="https://doi.org/10.3390/rs12172735">Souza et al.&nbsp;(Remote Sensing, 2020)</a>.</li>
+<li>Dynamic World, a 10 m land-cover map: <a href="https://doi.org/10.1038/s41597-022-01307-4">Brown et al.&nbsp;(Scientific Data, 2022)</a>.</li>
+<li>OpenET: <a href="https://doi.org/10.1111/1752-1688.12956">Melton et al.&nbsp;(Journal of the American Water Resources Association, 2022)</a>.</li>
+<li>Floods: <a href="https://doi.org/10.1038/s41586-021-03695-w">Tellman et al.&nbsp;(Nature, 2021)</a>.</li>
+</ul>
+</section>
+</section>
+<section id="part-catalog" class="level1">
+<h1>4 · Finding public datasets</h1>
+<section id="catalog" class="level2">
+<h2 class="anchored" data-anchor-id="catalog">The public data catalog</h2>
+<div class="slide-text">
+<p>Google’s data catalog is a public website. Anyone can search it without an account.</p>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/27-satellite-gee/c_catalog_home.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:82.0%"></p>
+</figure>
+</div>
+<p><span class="source">The address is developers.google.com/earth-engine/datasets. On 30 November 2026 I counted 1,190 datasets. Google marked 275 of them deprecated. I captured the page on 1 December 2026.</span></p>
+<p>The home page groups datasets as Climate and Weather, Imagery and Geophysical. It also has a list of tags and a Search box at the top. Of the 1,190 datasets, 899 are current, 275 deprecated and 16 in testing. I counted them from Google’s machine-readable list of the catalog (its STAC catalog), which anyone can read.</p>
+</section>
+<section id="dataset-page" class="level2">
+<h2 class="anchored" data-anchor-id="dataset-page">Reading a dataset page</h2>
+<div class="slide-text">
+<p>OpenET’s page in the catalog lists five things we need before we write any code.</p>
+</div>
+<div class="columns">
+<div class="column" style="width:38%;">
+<div class="slide-text">
+<ol type="1">
+<li>The ID to paste into a script</li>
+<li>The dates it covers, with one image each month</li>
+<li>The pixel size, 30 m</li>
+<li>The band <code>et_ensemble_mad</code>, evapotranspiration in mm</li>
+<li>The licence, CC BY 4.0, which lets anyone use the data with credit</li>
+</ol>
+</div>
+</div><div class="column" style="width:60%;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/27-satellite-gee/c_openet_page.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%"></p>
+</figure>
+</div>
+<p><span class="source">I captured OpenET’s monthly page on 1 December 2026.</span></p>
+</div>
+</div>
+<p><span class="source">The page starts in October 2015, but the dataset also holds images from 1999. Count the images your script gets. Our script asked for 2019 to 2025 and printed 84 images.</span></p>
+<p>The band <code>et_ensemble_mad</code> is the middle of the estimates from OpenET’s six models, after it drops the models that disagree most. The page also lists the lowest and highest of the estimates as separate bands.</p>
+</section>
+<section id="datasets" class="level2">
+<h2 class="anchored" data-anchor-id="datasets">Datasets economists use</h2>
+<div class="slide-text">
+<p>Economists often use these six datasets from the catalog.</p>
+</div>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Dataset (what it measures)</th>
+<th style="text-align: left;">Pixel size, first year</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">CHIRPS (daily rainfall)</td>
+<td style="text-align: left;">5.6 km, 1981</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ERA5-Land (monthly temperature, rain)</td>
+<td style="text-align: left;">11 km, 1950</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">MODIS greenness (every 16 days)</td>
+<td style="text-align: left;">250 m, 2000</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Hansen forest change (year of loss)</td>
+<td style="text-align: left;">30 m, 2000</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Cropland Data Layer (US crops)</td>
+<td style="text-align: left;">30 m, 1997</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">GHSL (population)</td>
+<td style="text-align: left;">100 m, 1975</td>
+</tr>
+</tbody>
+</table>
+<p><span class="source">The catalog also holds US county boundaries (TIGER, from the US Census Bureau). It holds district boundaries for the world too (geoBoundaries).</span></p>
+<p>Previews of three of them, from their catalog pages:</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/27-satellite-gee/c_previews_econ.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%"></p>
+</figure>
+</div>
+<p>The table below gives each dataset’s ID, read from its page on 30 November 2026. Hansen’s pixel is 27.83 m, written 30 m on the slide.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Dataset</th>
+<th style="text-align: left;">ID</th>
+<th style="text-align: left;">Pixel</th>
+<th style="text-align: left;">First</th>
+<th style="text-align: left;">Unit</th>
+<th style="text-align: left;">Terms</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Night lights, monthly</td>
+<td style="text-align: left;"><code>NOAA/VIIRS/DNB/MONTHLY_V1/VCMSLCFG</code></td>
+<td style="text-align: left;">463.83 m</td>
+<td style="text-align: left;">2014-01</td>
+<td style="text-align: left;">nanoWatts/sr/cm²</td>
+<td style="text-align: left;">public domain</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">CHIRPS daily rainfall</td>
+<td style="text-align: left;"><code>UCSB-CHG/CHIRPS/DAILY</code></td>
+<td style="text-align: left;">5,566 m</td>
+<td style="text-align: left;">1981-01-01</td>
+<td style="text-align: left;">mm/day</td>
+<td style="text-align: left;">public domain</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ERA5-Land monthly</td>
+<td style="text-align: left;"><code>ECMWF/ERA5_LAND/MONTHLY_AGGR</code></td>
+<td style="text-align: left;">11,132 m</td>
+<td style="text-align: left;">1950-02</td>
+<td style="text-align: left;">K, m</td>
+<td style="text-align: left;">Copernicus licence</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">gridMET daily weather</td>
+<td style="text-align: left;"><code>IDAHO_EPSCOR/GRIDMET</code></td>
+<td style="text-align: left;">4,638 m</td>
+<td style="text-align: left;">1979-01-01</td>
+<td style="text-align: left;">mm, K</td>
+<td style="text-align: left;">public domain</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">PRISM daily</td>
+<td style="text-align: left;"><code>OREGONSTATE/PRISM/ANd</code></td>
+<td style="text-align: left;">4,638 m</td>
+<td style="text-align: left;">1981-01-01</td>
+<td style="text-align: left;">mm, °C</td>
+<td style="text-align: left;">attribute PRISM</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">MODIS vegetation, 250 m</td>
+<td style="text-align: left;"><code>MODIS/061/MOD13Q1</code></td>
+<td style="text-align: left;">250 m</td>
+<td style="text-align: left;">2000-02-18</td>
+<td style="text-align: left;">index, scale 0.0001</td>
+<td style="text-align: left;">no restrictions</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Hansen forest change</td>
+<td style="text-align: left;"><code>UMD/hansen/global_forest_change_2025_v1_13</code></td>
+<td style="text-align: left;">27.83 m</td>
+<td style="text-align: left;">2000</td>
+<td style="text-align: left;">year of loss</td>
+<td style="text-align: left;">CC BY 4.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Dynamic World</td>
+<td style="text-align: left;"><code>GOOGLE/DYNAMICWORLD/V1</code></td>
+<td style="text-align: left;">10 m</td>
+<td style="text-align: left;">2015-06-27</td>
+<td style="text-align: left;">class, probability</td>
+<td style="text-align: left;">CC BY 4.0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">JRC surface water</td>
+<td style="text-align: left;"><code>JRC/GSW1_4/GlobalSurfaceWater</code></td>
+<td style="text-align: left;">30 m</td>
+<td style="text-align: left;">1984-03-16</td>
+<td style="text-align: left;">% of time water</td>
+<td style="text-align: left;">credit EC JRC/Google</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Cropland Data Layer</td>
+<td style="text-align: left;"><code>USDA/NASS/CDL</code></td>
+<td style="text-align: left;">30 m</td>
+<td style="text-align: left;">1997</td>
+<td style="text-align: left;">crop code</td>
+<td style="text-align: left;">public domain</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">GHSL population</td>
+<td style="text-align: left;"><code>JRC/GHSL/P2023A/GHS_POP</code></td>
+<td style="text-align: left;">100 m</td>
+<td style="text-align: left;">1975</td>
+<td style="text-align: left;">people per cell</td>
+<td style="text-align: left;">credit the source</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">US counties</td>
+<td style="text-align: left;"><code>TIGER/2018/Counties</code></td>
+<td style="text-align: left;">shapes</td>
+<td style="text-align: left;">2018</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">cite the Census Bureau</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">World districts</td>
+<td style="text-align: left;"><code>WM/geoLab/geoBoundaries/600/ADM2</code></td>
+<td style="text-align: left;">shapes</td>
+<td style="text-align: left;">2023</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">CC BY 4.0</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="exercise-1" class="level2">
+<h2 class="anchored" data-anchor-id="exercise-1">Exercise 1</h2>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">Exercise</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">Solution</a></li></ul>
+<div class="tab-content">
+<div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
+<p>We read a dataset’s pixel size, dates, unit and terms on its catalog page.</p>
+<p>3 minutes, in your browser.</p>
+<ol type="1">
+<li>Open developers.google.com/earth-engine/datasets.</li>
+<li>Type “VIIRS monthly” in the Search box. VIIRS records night lights. Open one of the first two results.</li>
+<li>Note the first month, under Dataset Availability.</li>
+<li>In the Bands tab, note the pixel size and the unit of <code>avg_rad</code> (average brightness).</li>
+<li>In the Terms of Use tab, note what you may do.</li>
+<li>One acre is 4,047 m². Our median course covers 173 acres. How many pixels cover it?</li>
+</ol>
+<p><span class="source">Two answers to compare with the room: the first month you found, and the pixels per golf course.</span></p>
+</div>
+<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/27-satellite-gee/c_viirs.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:65.0%"></p>
+</figure>
+</div>
+<div class="slide-text">
+<ul>
+<li><code>VCMCFG</code> starts in April 2012. <code>VCMSLCFG</code>, corrected for stray light, starts in January 2014.</li>
+<li>Both have 463.83 m pixels. <code>avg_rad</code> is radiance (brightness seen from above), in nanoWatts/sr/cm².</li>
+<li>One pixel is about 53 acres. A 173-acre course covers about 3 pixels.</li>
+<li>Night lights cannot see inside a golf course. OpenET’s 30 m cells give 778 per course.</li>
+</ul>
+</div>
+<p><span class="source">The Terms of Use say the data “carry no restrictions on their subsequent use”.</span></p>
+</div>
+</div>
+</div>
+<div class="notes">
+<p>Exercise 1 runs from minute 26.5 to 29.5.</p>
+</div>
+<p>The two IDs are <code>NOAA/VIIRS/DNB/MONTHLY_V1/VCMCFG</code> and <code>NOAA/VIIRS/DNB/MONTHLY_V1/VCMSLCFG</code>. Both come from the Earth Observation Group at the Colorado School of Mines. The arithmetic: 463.83² = 215,138 m², and 215,138 / 4,047 = 53.2 acres, so 173 acres hold 3.3 pixels. One OpenET cell is 900 m², so 173 acres hold 173 × 4,047 / 900 = 778 cells. Night lights cannot see inside a golf course. The terms say the data are “not subject to copyright and carry no restrictions on their subsequent use”.</p>
+</section>
+<section id="community" class="level2">
+<h2 class="anchored" data-anchor-id="community">Publisher and community catalogs</h2>
+<div class="slide-text">
+<p>Two more catalogs hold public data for Earth Engine, beside Google’s own.</p>
+<ul>
+<li>Makers such as OpenET, Inc.&nbsp;keep their own datasets up to date in the publisher catalog.</li>
+<li>Volunteers list 4,401 more datasets in the community catalog, at gee-community-catalog.org. Look there before you upload your own data.</li>
+<li>Google does not check the community datasets. Read each one’s licence.</li>
+</ul>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/27-satellite-gee/c_community_half.png" class="nostretch img-fluid quarto-figure quarto-figure-center figure-img" style="width:46.0%"></p>
+</figure>
+</div>
+<p><span class="source">I read the community catalog’s own counts on 1 December 2026. Earth Engine calls each stored dataset an asset.</span></p>
+<p>Google’s <a href="https://developers.google.com/earth-engine/datasets/publisher">publisher page</a> lists the publisher catalogs and their dataset counts. A publisher must offer openly licensed data and commit to keep it up. The community catalog’s datasets sit under the address <code>projects/sat-io/open-datasets/</code>, and each page states its own licence.</p>
+</section>
+</section>
+<section id="part-golf" class="level1">
+<h1>5 · An application to golf in Las Vegas</h1>
+<section id="budget" class="level2">
+<h2 class="anchored" data-anchor-id="budget">The Las Vegas golf water budget</h2>
+<div class="columns">
+<div class="column" style="width:56%;">
+<div class="slide-text">
+<p>In January 2024, Southern Nevada’s water agencies <a href="https://www.lvvwd.com/conservation/measures/">cut golf budgets</a> from 6.3 to 4.0 acre-feet per irrigated acre a year. Did the courses lose less water after the cut?</p>
+<ul>
+<li>A budget is the water a course may use in a year. Irrigated acres are acres of watered grass.</li>
+<li>An acre-foot is water one foot deep over one acre. So 4.0 acre-feet per acre is 1,219 mm a year.</li>
+<li>Lake Mead supplies Las Vegas. Outdoor water is “only used once, and not returned to Lake Mead” (Southern Nevada Water Authority).</li>
+</ul>
+</div>
+<p><span class="source">This question passes the three tests for Earth Engine. We need 84 OpenET images (about 96 GB) and get back a 206 KB table.</span></p>
+</div><div class="column" style="width:42%;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/27-satellite-gee/f04_valley.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%"></p>
+</figure>
+</div>
+<p><span class="source">Water lost in July 2024, the peak month. Outlines shows the 39 courses in red. Zoom with the buttons or the wheel. Hover over a course for its name. <a href="figures/27-satellite-gee/valley.html">Open in its own tab</a>.</span></p>
+</div>
+</div>
+<div class="notes">
+<p>Use above the budget pays 2, 5 and 9 times the top rate above 100, 120 and 140 percent of budget. Golf courses use 5 percent of Southern Nevada’s water.</p>
+</div>
+<p><strong>Which courses the budget binds.</strong> The water district’s page lists two rules. Since 2 November 2021, new golf courses may not use Colorado River water, and that rule “does not impact existing golf courses”. Existing courses have been on water budgets since 2003, and the January 2023 decision cut those budgets to 4.0 acre-feet per irrigated acre from 2024. Chapter 10 of its <a href="https://www.lvvwd.com/assets/pdf/service-rules-chapter10.pdf">Service Rules</a> puts every course “using District-supplied water” on a budget, counting potable, raw, reuse and non-potable water. Water a course pumps from its own wells is not District water. By address, 27 of our 39 courses lie in the district’s area, 9 in Henderson (which set the same 4.0 budget from January 2024), 2 in North Las Vegas and 1 on Nellis Air Force Base. The year-by-year pattern is the same for the district’s courses alone.</p>
+<p><strong>Which agency sets each course’s budget.</strong> The Las Vegas Valley Water District (LVVWD, the city’s main water utility) approved the cut in January 2023, in force from 2024 (<a href="https://www.lvvwd.com/conservation/measures/">LVVWD</a>). Its rule binds its own customers. Henderson, North Las Vegas and Nellis Air Force Base have their own water utilities. The Southern Nevada Water Authority (SNWA, the regional water agency) says LVVWD “and other local jurisdictions adopted rule and code changes” that took effect in January 2024. Water above the budget pays 2, 5 and 9 times the top rate, above 100, 120 and 140 percent of the budget.</p>
+<p><strong>Why water that evaporates.</strong> Water used indoors returns to Lake Mead through the sewers, and Nevada earns credit for it. Water on a lawn or a golf course evaporates or enters the plants (<a href="https://www.snwa.com/water-resources/conservation-initiatives/index.html">SNWA</a>). Golf courses use 5 percent of the area’s water. LVVWD says an average course “consumes about 725 acre-feet of water each year”.</p>
+<p><strong>Units.</strong> One acre-foot is 1,233 m³. One acre-foot per acre is a depth of 304.8 mm, so 4.0 acre-feet per acre is 1,219 mm and 6.3 is 1,920 mm a year.</p>
+</section>
+<section id="step-1" class="level2">
+<h2 class="anchored" data-anchor-id="step-1">Step 1. Find the OpenET dataset</h2>
+<div class="slide-text">
+<p>In the Code Editor’s search bar, type “OpenET monthly” and open the first result. OpenET’s page gives the pixel size, the unit and the ID.</p>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/27-satellite-gee/s1_search.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%"></p>
+</figure>
+</div>
+<p><span class="source">I captured the Code Editor in my account on 1 December 2026. The ID is projects/openet/assets/ensemble/conus/gridmet/monthly/v2_1.</span></p>
+</section>
+<section id="step-2" class="level2">
+<h2 class="anchored" data-anchor-id="step-2">Step 2. Upload the course outlines</h2>
+<div class="slide-text">
+<p>I uploaded the 39 course outlines to Earth Engine as a table anyone can read. Box 1 shows its ID.</p>
+<ul>
+<li>You can upload your own outlines as a shapefile or a CSV file (box 2).</li>
+</ul>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/27-satellite-gee/s2_outlines.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%"></p>
+</figure>
+</div>
+<p><span class="source">The outlines come from OpenStreetMap. A shapefile is a common file format for points, lines and polygons.</span></p>
+<p><strong>How the outlines were made.</strong> I pulled every golf course that OpenStreetMap maps in the Las Vegas valley on 1 December 2026: 52 elements. <code>tools/clean_courses.R</code> made one outline per club and kept 39 courses, 7,474 acres in all. Spanish Trail’s site and its three nines became one outline. Angel Park joins its two courses and an unnamed piece of 157 acres, which may belong to TPC Las Vegas instead. Seven elements were dropped: a driving range, two duplicates, two clubhouse parcels and two small unnamed pieces. <code>data_clean/cleaning_log.csv</code> gives the decision for each element. Badlands Golf Club closed in 2016 and keeps <code>status = "closed"</code>.</p>
+<p><strong>Sharing a table.</strong> Google’s <a href="https://developers.google.com/earth-engine/guides/table_upload">table upload guide</a> accepts a zipped shapefile or a CSV with a geometry column. An uploaded table starts private. In the Assets tab, Share and then “Anyone can read” makes it public, as I did for <code>projects/landsat-et-extraction/assets/lv_golf_courses</code>.</p>
+</section>
+<section id="step-3" class="level2">
+<h2 class="anchored" data-anchor-id="step-3">Step 3. Filter OpenET to the courses</h2>
+<div class="slide-text">
+<p>The script keeps OpenET’s monthly images over the 39 course outlines from 2019 to 2025. That is 84 images, one a month for seven years.</p>
+</div>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>Earth Engine Code Editor (JavaScript), in my account. File: code/1_golf_et.js, lines 4 to 12.</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" data-filename="Earth Engine Code Editor (JavaScript), in my account. File: code/1_golf_et.js, lines 4 to 12."><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">// The 39 course outlines, a table anyone can read</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="kw">var</span> courses <span class="op">=</span> ee<span class="op">.</span><span class="fu">FeatureCollection</span>(<span class="st">'projects/landsat-et-extraction/assets/lv_golf_courses'</span>)<span class="op">;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co">// OpenET monthly evapotranspiration: keep seven years, the images over the courses, one band</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="kw">var</span> et <span class="op">=</span> ee<span class="op">.</span><span class="fu">ImageCollection</span>(<span class="st">'projects/openet/assets/ensemble/conus/gridmet/monthly/v2_1'</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">filterDate</span>(<span class="st">'2019-01-01'</span><span class="op">,</span> <span class="st">'2026-01-01'</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">filterBounds</span>(courses)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">select</span>(<span class="st">'et_ensemble_mad'</span>)<span class="op">;</span>                      <span class="co">// mm of water in the month</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="st">'Images'</span><span class="op">,</span> et<span class="op">.</span><span class="fu">size</span>())<span class="op">;</span>                        <span class="co">// 84, one per month</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="slide-text">
+<ul>
+<li>Earth Engine calls a table of outlines a FeatureCollection. It calls a stack of images an ImageCollection.</li>
+<li><code>select()</code> keeps one band from each image, the water lost in mm.</li>
+</ul>
+</div>
+<p><span class="source">In JavaScript, <code>var x = ...</code> does what <code>x &lt;- ...</code> does in R. <code>//</code> starts a comment. <code>filterDate</code> keeps the images between two dates and leaves out the end date. <code>filterBounds</code> keeps the images over the outlines.</span></p>
+</section>
+<section id="step-3b" class="level2">
+<h2 class="anchored" data-anchor-id="step-3b">Step 3, continued. Average inside each outline</h2>
+<div class="slide-text">
+<p>For each of the 84 months, the script averages the 30 m cells inside each outline. The result is a table with one row for each course and month.</p>
+</div>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>Earth Engine Code Editor, code/1_golf_et.js, lines 21 to 39.</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" data-filename="Earth Engine Code Editor, code/1_golf_et.js, lines 21 to 39."><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">// For each month, the mean of the 30 m cells inside each outline</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="kw">var</span> table <span class="op">=</span> et<span class="op">.</span><span class="fu">map</span>(<span class="kw">function</span>(image) {</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> image<span class="op">.</span><span class="fu">reduceRegions</span>({</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">collection</span><span class="op">:</span> courses<span class="op">,</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">reducer</span><span class="op">:</span> ee<span class="op">.</span><span class="at">Reducer</span><span class="op">.</span><span class="fu">mean</span>()<span class="op">.</span><span class="fu">setOutputs</span>([<span class="st">'et_mm'</span>])<span class="op">,</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">scale</span><span class="op">:</span> <span class="dv">30</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  })<span class="op">.</span><span class="fu">map</span>(<span class="kw">function</span>(course) {</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> course<span class="op">.</span><span class="fu">set</span>(<span class="st">'month'</span><span class="op">,</span> image<span class="op">.</span><span class="fu">date</span>()<span class="op">.</span><span class="fu">format</span>(<span class="st">'YYYY-MM'</span>))<span class="op">;</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  })<span class="op">;</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>})<span class="op">.</span><span class="fu">flatten</span>()<span class="op">;</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="st">'First rows'</span><span class="op">,</span> table<span class="op">.</span><span class="fu">limit</span>(<span class="dv">3</span>))<span class="op">;</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="co">// Write the table to Google Drive: start the task in the Tasks tab</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>Export<span class="op">.</span><span class="at">table</span><span class="op">.</span><span class="fu">toDrive</span>({</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  <span class="dt">collection</span><span class="op">:</span> table<span class="op">,</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>  <span class="dt">description</span><span class="op">:</span> <span class="st">'golf_et_monthly'</span><span class="op">,</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>  <span class="dt">fileFormat</span><span class="op">:</span> <span class="st">'CSV'</span><span class="op">,</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>  <span class="dt">selectors</span><span class="op">:</span> [<span class="st">'course_id'</span><span class="op">,</span> <span class="st">'name'</span><span class="op">,</span> <span class="st">'status'</span><span class="op">,</span> <span class="st">'acres'</span><span class="op">,</span> <span class="st">'month'</span><span class="op">,</span> <span class="st">'et_mm'</span>]</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>})<span class="op">;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><span class="source"><code>map()</code> repeats the steps for each month, like <code>lapply()</code> in R. A reducer turns the cells inside an outline into one number. This one takes their mean. <code>setOutputs()</code> names the mean <code>et_mm</code>. <code>set()</code> adds the month to each row. <code>flatten()</code> stacks the 84 monthly tables. Lines 14 to 19 draw July 2024 on the map. The full script on the session page shows them.</span></p>
+<div class="notes">
+<p>Switch to the Code Editor tab and press Run once. Point at “Images 84” and the first rows. Do not start the export: the table from prep ships in the zip. <code>scale: 30</code> asks for OpenET’s own cells.</p>
+</div>
+<p><strong>The whole script.</strong> This is <code>code/1_golf_et.js</code> as it ships in the zip, all 39 lines. Lines 14 to 19 draw July 2024 and the outlines on the map.</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>code/1_golf_et.js</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" data-filename="code/1_golf_et.js"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Evapotranspiration on Las Vegas golf courses, by course and month.</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co">// Runs in the Earth Engine Code Editor (code.earthengine.google.com): paste it and press Run.</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co">// The 39 course outlines, a table anyone can read</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="kw">var</span> courses <span class="op">=</span> ee<span class="op">.</span><span class="fu">FeatureCollection</span>(<span class="st">'projects/landsat-et-extraction/assets/lv_golf_courses'</span>)<span class="op">;</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="co">// OpenET monthly evapotranspiration: keep seven years, the images over the courses, one band</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="kw">var</span> et <span class="op">=</span> ee<span class="op">.</span><span class="fu">ImageCollection</span>(<span class="st">'projects/openet/assets/ensemble/conus/gridmet/monthly/v2_1'</span>)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">filterDate</span>(<span class="st">'2019-01-01'</span><span class="op">,</span> <span class="st">'2026-01-01'</span>)</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">filterBounds</span>(courses)</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">select</span>(<span class="st">'et_ensemble_mad'</span>)<span class="op">;</span>                      <span class="co">// mm of water in the month</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="st">'Images'</span><span class="op">,</span> et<span class="op">.</span><span class="fu">size</span>())<span class="op">;</span>                        <span class="co">// 84, one per month</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="co">// Draw July 2024 and the outlines on the map</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="kw">var</span> july <span class="op">=</span> et<span class="op">.</span><span class="fu">filterDate</span>(<span class="st">'2024-07-01'</span><span class="op">,</span> <span class="st">'2024-08-01'</span>)<span class="op">.</span><span class="fu">first</span>()<span class="op">;</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="kw">var</span> colours <span class="op">=</span> {<span class="dt">min</span><span class="op">:</span> <span class="dv">0</span><span class="op">,</span> <span class="dt">max</span><span class="op">:</span> <span class="dv">160</span><span class="op">,</span> <span class="dt">palette</span><span class="op">:</span> [<span class="st">'f5efe0'</span><span class="op">,</span> <span class="st">'c9d79b'</span><span class="op">,</span> <span class="st">'3f9f67'</span><span class="op">,</span> <span class="st">'0b5c5a'</span>]}<span class="op">;</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a><span class="bu">Map</span><span class="op">.</span><span class="fu">centerObject</span>(courses<span class="op">,</span> <span class="dv">11</span>)<span class="op">;</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a><span class="bu">Map</span><span class="op">.</span><span class="fu">addLayer</span>(july<span class="op">,</span> colours<span class="op">,</span> <span class="st">'Water in July 2024 (mm)'</span>)<span class="op">;</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a><span class="bu">Map</span><span class="op">.</span><span class="fu">addLayer</span>(courses<span class="op">.</span><span class="fu">style</span>({<span class="dt">color</span><span class="op">:</span> <span class="st">'black'</span><span class="op">,</span> <span class="dt">fillColor</span><span class="op">:</span> <span class="st">'00000000'</span>})<span class="op">,</span> {}<span class="op">,</span> <span class="st">'Golf courses'</span>)<span class="op">;</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a><span class="co">// For each month, the mean of the 30 m cells inside each outline</span></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a><span class="kw">var</span> table <span class="op">=</span> et<span class="op">.</span><span class="fu">map</span>(<span class="kw">function</span>(image) {</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> image<span class="op">.</span><span class="fu">reduceRegions</span>({</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>    <span class="dt">collection</span><span class="op">:</span> courses<span class="op">,</span></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>    <span class="dt">reducer</span><span class="op">:</span> ee<span class="op">.</span><span class="at">Reducer</span><span class="op">.</span><span class="fu">mean</span>()<span class="op">.</span><span class="fu">setOutputs</span>([<span class="st">'et_mm'</span>])<span class="op">,</span></span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>    <span class="dt">scale</span><span class="op">:</span> <span class="dv">30</span></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>  })<span class="op">.</span><span class="fu">map</span>(<span class="kw">function</span>(course) {</span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> course<span class="op">.</span><span class="fu">set</span>(<span class="st">'month'</span><span class="op">,</span> image<span class="op">.</span><span class="fu">date</span>()<span class="op">.</span><span class="fu">format</span>(<span class="st">'YYYY-MM'</span>))<span class="op">;</span></span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>  })<span class="op">;</span></span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>})<span class="op">.</span><span class="fu">flatten</span>()<span class="op">;</span></span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="st">'First rows'</span><span class="op">,</span> table<span class="op">.</span><span class="fu">limit</span>(<span class="dv">3</span>))<span class="op">;</span></span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a><span class="co">// Write the table to Google Drive: start the task in the Tasks tab</span></span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>Export<span class="op">.</span><span class="at">table</span><span class="op">.</span><span class="fu">toDrive</span>({</span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>  <span class="dt">collection</span><span class="op">:</span> table<span class="op">,</span></span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a>  <span class="dt">description</span><span class="op">:</span> <span class="st">'golf_et_monthly'</span><span class="op">,</span></span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a>  <span class="dt">fileFormat</span><span class="op">:</span> <span class="st">'CSV'</span><span class="op">,</span></span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>  <span class="dt">selectors</span><span class="op">:</span> [<span class="st">'course_id'</span><span class="op">,</span> <span class="st">'name'</span><span class="op">,</span> <span class="st">'status'</span><span class="op">,</span> <span class="st">'acres'</span><span class="op">,</span> <span class="st">'month'</span><span class="op">,</span> <span class="st">'et_mm'</span>]</span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a>})<span class="op">;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><strong>The same script in Python.</strong> Google’s Python client runs the same steps from a terminal. <code>tools/golf_et.py</code>, in the course repository, downloaded the table and the July 2024 image in the zip. It needs the <code>earthengine-api</code> package and an Earth Engine account, so it is shown here and not run.</p>
+<div class="cell" data-layout-align="center">
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>tools/golf_et.py (Python, needs an Earth Engine account; not in the zip)</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># The steps of code/1_golf_et.js through Earth Engine's Python client, for people who</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="co"># prefer a terminal to the Code Editor. Needs the earthengine-api package and an</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Earth Engine account (earthengine authenticate). Run from the project folder:</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="co">#   python3 tools/golf_et.py</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Writes data/golf_et_monthly.csv and data/et_2024_07.tif.</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> urllib.request</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> ee</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>ee.Initialize()</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>courses <span class="op">=</span> ee.FeatureCollection(<span class="st">"projects/landsat-et-extraction/assets/lv_golf_courses"</span>)</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>openet <span class="op">=</span> ee.ImageCollection(<span class="st">"projects/openet/assets/ensemble/conus/gridmet/monthly/v2_1"</span>)</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>et <span class="op">=</span> (openet.filterDate(<span class="st">"2019-01-01"</span>, <span class="st">"2026-01-01"</span>)</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>            .filterBounds(courses)</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>            .select(<span class="st">"et_ensemble_mad"</span>))</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Images"</span>, et.size().getInfo())</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> per_month(image):</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>    rows <span class="op">=</span> image.reduceRegions(collection<span class="op">=</span>courses,</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>                               reducer<span class="op">=</span>ee.Reducer.mean().setOutputs([<span class="st">"et_mm"</span>]),</span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>                               scale<span class="op">=</span><span class="dv">30</span>)</span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> rows.<span class="bu">map</span>(<span class="kw">lambda</span> course: course.<span class="bu">set</span>(<span class="st">"month"</span>, image.date().<span class="bu">format</span>(<span class="st">"YYYY-MM"</span>)))</span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>table <span class="op">=</span> et.<span class="bu">map</span>(per_month).flatten()</span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>url <span class="op">=</span> table.getDownloadURL(filetype<span class="op">=</span><span class="st">"csv"</span>, filename<span class="op">=</span><span class="st">"golf_et_monthly"</span>,</span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>                           selectors<span class="op">=</span>[<span class="st">"course_id"</span>, <span class="st">"name"</span>, <span class="st">"status"</span>, <span class="st">"acres"</span>, <span class="st">"month"</span>, <span class="st">"et_mm"</span>])</span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>urllib.request.urlretrieve(url, <span class="st">"data/golf_et_monthly.csv"</span>)</span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a><span class="co"># One month as an image, on OpenET's own 30 m grid, cut to the box around the courses</span></span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>july <span class="op">=</span> (openet.filterDate(<span class="st">"2024-07-01"</span>, <span class="st">"2024-08-01"</span>).filterBounds(courses)</span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a>              .select(<span class="st">"et_ensemble_mad"</span>).first())</span>
+<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a>box <span class="op">=</span> courses.geometry().bounds().<span class="bu">buffer</span>(<span class="dv">1000</span>).bounds()</span>
+<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a>grid <span class="op">=</span> july.projection().getInfo()          <span class="co"># the image's own grid: its crs and its transform</span></span>
+<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a>url <span class="op">=</span> july.getDownloadURL({<span class="st">"region"</span>: box, <span class="st">"crs"</span>: grid[<span class="st">"crs"</span>], <span class="st">"crs_transform"</span>: grid[<span class="st">"transform"</span>],</span>
+<span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1"></a>                           <span class="st">"format"</span>: <span class="st">"GEO_TIFF"</span>})</span>
+<span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1"></a>urllib.request.urlretrieve(url, <span class="st">"data/et_2024_07.tif"</span>)</span>
+<span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"done"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<p>From R, the <code>rgee</code> package wraps the Python client (<a href="https://doi.org/10.21105/joss.02272">Aybar et al., Journal of Open Source Software, 2020</a>).</p>
+</section>
+<section id="step-4" class="level2">
+<h2 class="anchored" data-anchor-id="step-4">Step 4. Press Run</h2>
+<div class="slide-text">
+<p>Press Run above the script to send it to Google’s computers. In my account the run took about 3 seconds.</p>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/27-satellite-gee/s4_run.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%"></p>
+</figure>
+</div>
+<p><span class="source">The Console prints “Images 84”. The map shows the water lost in July 2024, with the 39 outlines.</span></p>
+</section>
+<section id="step-5" class="level2">
+<h2 class="anchored" data-anchor-id="step-5">Step 5. Read the Console</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="slide-text">
+<p>The Console shows what <code>print()</code> returned: the number of images and the first rows of the table.</p>
+<ul>
+<li>The first row is Badlands Golf Club in January 2019. It lost 13.29 mm of water.</li>
+<li>Each row has the course’s columns from Step 2, plus <code>month</code> and <code>et_mm</code>. Earth Engine calls these columns properties.</li>
+<li><code>print()</code> shows only the first 3 rows. The full table has 3,276 rows (39 courses × 84 months).</li>
+</ul>
+</div>
+</div><div class="column" style="width:48%;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/27-satellite-gee/s5_console_half.png" class="quarto-figure quarto-figure-center figure-img" height="440"></p>
+</figure>
+</div>
+<p><span class="source">The first row, opened in the Console.</span></p>
+</div>
+</div>
+</section>
+<section id="step-6" class="level2">
+<h2 class="anchored" data-anchor-id="step-6">Step 6. Click the map</h2>
+<div class="slide-text">
+<p>Click the map, and the Inspector tab shows each layer’s value at that point. The cell I clicked at Desert Pines Golf Club lost 148 mm of water in July 2024.</p>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/27-satellite-gee/s6_inspector.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%"></p>
+</figure>
+</div>
+<p><span class="source">The Inspector shows one 30 m cell. The script averages all the cells inside each course outline.</span></p>
+</section>
+<section id="step-7" class="level2">
+<h2 class="anchored" data-anchor-id="step-7">Step 7. Export the table</h2>
+<div class="slide-text">
+<p>The script’s export waits in the Tasks tab. Press both Run buttons, and Google writes the table to your Google Drive as a CSV.</p>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/27-satellite-gee/s7_export.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%"></p>
+</figure>
+</div>
+<p><span class="source">I downloaded the same table on 1 December 2026 with the Python file on the next slide. It ships in the zip as <code>data/golf_et_monthly.csv</code>.</span></p>
+<p>I downloaded the table through Google’s Python client (<code>tools/golf_et.py</code>, the same steps). The Code Editor printed the same first row. The table has 3,276 rows and the columns <code>course_id</code>, <code>name</code>, <code>status</code>, <code>acres</code>, <code>month</code> and <code>et_mm</code>.</p>
+</section>
+<section id="script-agent" class="level2">
+<h2 class="anchored" data-anchor-id="script-agent">The same steps from a script</h2>
+<div class="slide-text">
+<p>You can also send the same steps to Earth Engine from a Python file on your computer. An AI agent can write and run that file for you.</p>
+</div>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>Python, in a terminal. Start of tools/golf_et.py (course repository, not the zip). Needs an Earth Engine account.</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" data-filename="Python, in a terminal. Start of tools/golf_et.py (course repository, not the zip). Needs an Earth Engine account."><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> ee</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>ee.Initialize()                                   <span class="co"># your registered project</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>courses <span class="op">=</span> ee.FeatureCollection(<span class="st">"projects/landsat-et-extraction/assets/lv_golf_courses"</span>)</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>et <span class="op">=</span> (ee.ImageCollection(<span class="st">"projects/openet/assets/ensemble/conus/gridmet/monthly/v2_1"</span>)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>      .filterDate(<span class="st">"2019-01-01"</span>, <span class="st">"2026-01-01"</span>)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>      .filterBounds(courses)</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>      .select(<span class="st">"et_ensemble_mad"</span>))</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Images"</span>, et.size().getInfo())              <span class="co"># 84</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="slide-text">
+<ul>
+<li>I asked an AI agent to turn the Code Editor script into this file. The agent ran it and got the same 3,276 rows.</li>
+<li>From R, the rgee package calls the same functions.</li>
+</ul>
+</div>
+<p><span class="source">The rest of the file averages OpenET inside each course outline and writes <code>data/golf_et_monthly.csv</code>. You keep the file in your project folder, next to your R code.</span></p>
+<p>The full file, <code>tools/golf_et.py</code>, is printed above, after Step 3, continued. It needs Google’s Python library (<code>earthengine-api</code>) and a one-time sign-in from the terminal, <code>earthengine authenticate</code>. In R, the package rgee (<a href="https://doi.org/10.21105/joss.02272">Aybar et al., Journal of Open Source Software, 2020</a>) calls Google’s Python library through reticulate, so it needs Python as well.</p>
+</section>
+<section id="table-r" class="level2">
+<h2 class="anchored" data-anchor-id="table-r">The table in R</h2>
+<div class="slide-text">
+<p>Each row is one course in one month. Earth Engine computed <code>et_mm</code>, the mm of water lost that month.</p>
+<ul>
+<li>We sum each course’s months into years and divide by 304.8 to get acre-feet per acre.</li>
+</ul>
+</div>
+<div class="cell" data-layout-align="center" data-script="The table in R">
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>R Console, in the 27-satellite-gee folder. Reads data/golf_et_monthly.csv.</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>golf <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"data/golf_et_monthly.csv"</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(golf, <span class="dv">3</span>)</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   course_id                 name status acres   month     et_mm</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1         5   Badlands Golf Club closed 260.1 2019-01 13.292971</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2         1    Aliante Golf Club   open 191.3 2019-01  8.780373</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 3         2 Angel Park Golf Club   open 373.3 2019-01 19.491259</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>golf<span class="sc">$</span>year <span class="ot">&lt;-</span> <span class="fu">substr</span>(golf<span class="sc">$</span>month, <span class="dv">1</span>, <span class="dv">4</span>)</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>yr <span class="ot">&lt;-</span> <span class="fu">aggregate</span>(et_mm <span class="sc">~</span> name <span class="sc">+</span> status <span class="sc">+</span> year, <span class="at">data =</span> golf, <span class="at">FUN =</span> sum)</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>yr<span class="sc">$</span>af_acre <span class="ot">&lt;-</span> yr<span class="sc">$</span>et_mm <span class="sc">/</span> <span class="fl">304.8</span>          <span class="co"># 304.8 mm of water = 1 acre-foot per acre</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>open <span class="ot">&lt;-</span> yr[yr<span class="sc">$</span>status <span class="sc">==</span> <span class="st">"open"</span>, ]</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">tapply</span>(open<span class="sc">$</span>af_acre, open<span class="sc">$</span>year, median), <span class="dv">2</span>)</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2019 2020 2021 2022 2023 2024 2025 </span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2.29 2.51 2.40 2.36 2.11 2.23 2.13</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<p><span class="source">The table has 3,276 rows, 39 courses × 84 months from January 2019 to December 2025. The last line prints the median of the 38 open courses each year, in acre-feet per acre.</span></p>
+<p><strong>Checking the table on my laptop.</strong> I recomputed July 2024 in R from one exported OpenET image (Practice task 6). All 39 courses matched Earth Engine within 0.05 mm of water.</p>
+<p><strong>How edge cells are weighted.</strong> A course outline cuts through many 30 m cells. Earth Engine’s mean weights each cell by the share of it that lies inside the outline. <code>exactextractr::exact_extract()</code> in R does the same, which is why the two agree within 0.05 mm (Practice task 6). The cells must line up, too. An export that asked only for <code>scale: 30</code>, with no cell layout, shifted the cells by half a cell and moved July means by up to 6.5 mm. Downloading the image on OpenET’s own cells fixed it.</p>
+</section>
+<section id="by-month" class="level2">
+<h2 class="anchored" data-anchor-id="by-month">Water by month</h2>
+<div class="slide-text">
+<p>Open courses lose a median of 16 mm of water in January and 104 mm in June. Badlands, closed since 2016, stays under 28 mm in every month.</p>
+</div>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="27-satellite-gee_files/figure-html/by-month-plot-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="1350"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><span class="source">Each black point is the median over 38 courses and seven years. The page holds the code.</span></p>
+<p>We take the median water lost in each calendar month, over the open courses and the seven years. We do the same for Badlands.</p>
+<div class="cell" data-layout-align="center" data-script="Water by month">
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>R Console, in the 27-satellite-gee folder. Uses golf from 'The table in R'.</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>golf<span class="sc">$</span>mon <span class="ot">&lt;-</span> <span class="fu">as.integer</span>(<span class="fu">substr</span>(golf<span class="sc">$</span>month, <span class="dv">6</span>, <span class="dv">7</span>))</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>is_open <span class="ot">&lt;-</span> golf<span class="sc">$</span>status <span class="sc">==</span> <span class="st">"open"</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>m_open <span class="ot">&lt;-</span> <span class="fu">tapply</span>(golf<span class="sc">$</span>et_mm[is_open], golf<span class="sc">$</span>mon[is_open], median)</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>m_bad  <span class="ot">&lt;-</span> <span class="fu">tapply</span>(golf<span class="sc">$</span>et_mm[<span class="sc">!</span>is_open], golf<span class="sc">$</span>mon[<span class="sc">!</span>is_open], median)</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>, m_open, <span class="at">type =</span> <span class="st">"b"</span>, <span class="at">pch =</span> <span class="dv">19</span>, <span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">110</span>),</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>     <span class="at">xaxt =</span> <span class="st">"n"</span>, <span class="at">xlab =</span> <span class="st">"Month"</span>, <span class="at">ylab =</span> <span class="st">"mm of water in the month"</span>)</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="fu">lines</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>, m_bad, <span class="at">type =</span> <span class="st">"b"</span>, <span class="at">pch =</span> <span class="dv">1</span>)</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="fu">axis</span>(<span class="dv">1</span>, <span class="at">at =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>, <span class="at">labels =</span> month.abb)</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="fu">legend</span>(<span class="st">"topleft"</span>, <span class="fu">c</span>(<span class="st">"Open courses (median)"</span>, <span class="st">"Badlands, closed since 2016"</span>),</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>       <span class="at">pch =</span> <span class="fu">c</span>(<span class="dv">19</span>, <span class="dv">1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</section>
+<section id="badlands" class="level2">
+<h2 class="anchored" data-anchor-id="badlands">Badlands before and after it closed</h2>
+<div class="slide-text">
+<p>Badlands lost 2.1 acre-feet per acre a year while watered and 0.75 after it closed in 2016. The land around it did not change.</p>
+</div>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="27-satellite-gee_files/figure-html/badlands-plot-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="1350"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><span class="source">OpenET each year from 2000 to 2025, summed over the 12 months. I read both series through Earth Engine with <code>tools/badlands_history.py</code>. The page holds the code.</span></p>
+<p>So the satellite measure sees a course stop watering. From 2000 to 2016 Badlands lost 1.85 to 2.28 acre-feet per acre a year. From 2018 to 2025 it lost 0.60 to 0.81. The ring of land within 500 m lost 1.14 to 1.53 in every year. 2017 sits in between, at 1.43, the first year after the closure.</p>
+<div class="cell" data-layout-align="center" data-script="Badlands before and after it closed">
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>R Console, in the 27-satellite-gee folder. Reads data/badlands_yearly.csv.</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>bh <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"data/badlands_yearly.csv"</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>bh<span class="sc">$</span>af <span class="ot">&lt;-</span> bh<span class="sc">$</span>et_mm <span class="sc">/</span> <span class="fl">304.8</span>                     <span class="co"># mm to acre-feet per acre</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>crs <span class="ot">&lt;-</span> bh[bh<span class="sc">$</span>zone <span class="sc">==</span> <span class="st">"course"</span>, ]; rng <span class="ot">&lt;-</span> bh[bh<span class="sc">$</span>zone <span class="sc">==</span> <span class="st">"ring"</span>, ]</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mar =</span> <span class="fu">c</span>(<span class="fl">4.2</span>, <span class="fl">4.6</span>, <span class="dv">1</span>, <span class="dv">8</span>), <span class="at">las =</span> <span class="dv">1</span>, <span class="at">cex =</span> <span class="fl">1.15</span>)</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(crs<span class="sc">$</span>year, crs<span class="sc">$</span>af, <span class="at">type =</span> <span class="st">"n"</span>, <span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">2.6</span>), <span class="at">bty =</span> <span class="st">"l"</span>,</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="st">"Year"</span>, <span class="at">ylab =</span> <span class="st">"Acre-feet per acre"</span>)</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="fu">rect</span>(<span class="fl">2016.5</span>, <span class="sc">-</span><span class="dv">1</span>, <span class="dv">2030</span>, <span class="dv">3</span>, <span class="at">col =</span> <span class="st">"grey93"</span>, <span class="at">border =</span> <span class="cn">NA</span>)  <span class="co"># after the course closed in 2016</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="fu">lines</span>(rng<span class="sc">$</span>year, rng<span class="sc">$</span>af, <span class="at">type =</span> <span class="st">"b"</span>, <span class="at">pch =</span> <span class="dv">21</span>, <span class="at">bg =</span> <span class="st">"white"</span>, <span class="at">col =</span> <span class="st">"grey35"</span>, <span class="at">lwd =</span> <span class="dv">2</span>)</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="fu">lines</span>(crs<span class="sc">$</span>year, crs<span class="sc">$</span>af, <span class="at">type =</span> <span class="st">"b"</span>, <span class="at">pch =</span> <span class="dv">19</span>, <span class="at">col =</span> <span class="st">"firebrick"</span>, <span class="at">lwd =</span> <span class="dv">3</span>)</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="fu">text</span>(<span class="fl">2025.6</span>, crs<span class="sc">$</span>af[crs<span class="sc">$</span>year <span class="sc">==</span> <span class="dv">2025</span>], <span class="st">"Badlands"</span>, <span class="at">adj =</span> <span class="dv">0</span>, <span class="at">col =</span> <span class="st">"firebrick"</span>, <span class="at">font =</span> <span class="dv">2</span>, <span class="at">xpd =</span> <span class="cn">NA</span>)</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="fu">text</span>(<span class="fl">2025.6</span>, rng<span class="sc">$</span>af[rng<span class="sc">$</span>year <span class="sc">==</span> <span class="dv">2025</span>], <span class="st">"Land within</span><span class="sc">\n</span><span class="st">500 m"</span>, <span class="at">adj =</span> <span class="dv">0</span>, <span class="at">col =</span> <span class="st">"grey35"</span>, <span class="at">font =</span> <span class="dv">2</span>, <span class="at">xpd =</span> <span class="cn">NA</span>)</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="fu">text</span>(<span class="dv">2021</span>, <span class="fl">2.5</span>, <span class="st">"Closed"</span>, <span class="at">font =</span> <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</section>
+<section id="by-year" class="level2">
+<h2 class="anchored" data-anchor-id="by-year">Each course, year by year, against the land around it</h2>
+<div class="slide-text">
+<p>The courses show no drop when the cut began in 2024. Against the land around them, the median course lost the least water in 2023, the year of approval.</p>
+</div>
+<div class="columns">
+<div class="column" style="width:30%;">
+<div class="slide-text">
+<ul>
+<li>Each grey line is one course minus its 500 m ring, set to zero in 2023. Grey shading marks the new budget.</li>
+<li>In 2025, 29 of 38 courses were above their 2023 level.</li>
+<li>The budget caps water delivered. OpenET measures water that evaporates.</li>
+</ul>
+</div>
+</div><div class="column" style="width:70%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="27-satellite-gee_files/figure-html/by-year-plot-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</div>
+<p><strong>The ring.</strong> For each course, Earth Engine took the land within 500 m of its outline, removed every golf course, and averaged OpenET in that ring each month (<code>tools/golf_ring_et.py</code>, run on 2 December 2026; the table is <code>data/golf_ring_et_monthly.csv</code>). The ring holds houses, streets and other lawns. It shares the course’s weather, so the course minus its ring nets out a hot or a cool year.</p>
+<p><strong>Which year to compare with.</strong> The figure sets each course’s gap in 2023 to zero. Against 2023, the median course lost 0.12 acre-feet per acre more in 2024 and 0.05 more in 2025. Against 2022, the year before approval, the median course lost 0.07 less in 2025, and 30 of 38 courses fell. The answer turns on 2023, an unusual year for every course.</p>
+<p><strong>Why the policy need not lower every course.</strong> The new budget binds only the courses that used more than it allows. The water authority’s 2026 plan says many courses “are already using less water than allowed”. The rule binds the customers of the Las Vegas Valley Water District, and Henderson and North Las Vegas run their own utilities. And a course that stops over-watering mostly cuts the water that drains below the roots, which OpenET does not count.</p>
+<p>The code that draws the figure:</p>
+<div class="cell" data-layout-align="center" data-script="Each course, year by year, against the land around it">
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>R Console, in the 27-satellite-gee folder. Uses golf, yr and open from the slides above.</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>med <span class="ot">&lt;-</span> <span class="fu">tapply</span>(open<span class="sc">$</span>af_acre, open<span class="sc">$</span>year, median)     <span class="co"># the yearly medians, for Practice 2 and 5</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>bad <span class="ot">&lt;-</span> yr[yr<span class="sc">$</span>status <span class="sc">==</span> <span class="st">"closed"</span>, ]                <span class="co"># Badlands, closed since 2016</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>ring <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"data/golf_ring_et_monthly.csv"</span>)</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>both <span class="ot">&lt;-</span> <span class="fu">merge</span>(golf, ring[, <span class="fu">c</span>(<span class="st">"course_id"</span>, <span class="st">"month"</span>, <span class="st">"et_ring_mm"</span>)])</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>y2 <span class="ot">&lt;-</span> <span class="fu">aggregate</span>(<span class="fu">cbind</span>(et_mm, et_ring_mm) <span class="sc">~</span> name <span class="sc">+</span> status <span class="sc">+</span> year, <span class="at">data =</span> both, <span class="at">FUN =</span> sum)</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>y2<span class="sc">$</span>gap <span class="ot">&lt;-</span> (y2<span class="sc">$</span>et_mm <span class="sc">-</span> y2<span class="sc">$</span>et_ring_mm) <span class="sc">/</span> <span class="fl">304.8</span>          <span class="co"># course minus ring, acre-feet per acre</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>w <span class="ot">&lt;-</span> <span class="fu">reshape</span>(y2[, <span class="fu">c</span>(<span class="st">"name"</span>, <span class="st">"status"</span>, <span class="st">"year"</span>, <span class="st">"gap"</span>)], <span class="at">idvar =</span> <span class="fu">c</span>(<span class="st">"name"</span>, <span class="st">"status"</span>),</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>             <span class="at">timevar =</span> <span class="st">"year"</span>, <span class="at">direction =</span> <span class="st">"wide"</span>)</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>rel <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(w[, <span class="fu">paste0</span>(<span class="st">"gap."</span>, <span class="dv">2019</span><span class="sc">:</span><span class="dv">2025</span>)]) <span class="sc">-</span> w<span class="sc">$</span>gap<span class="fl">.2023</span>   <span class="co"># change since 2023</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>is_open <span class="ot">&lt;-</span> w<span class="sc">$</span>status <span class="sc">==</span> <span class="st">"open"</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>ev <span class="ot">&lt;-</span> <span class="dv">2019</span><span class="sc">:</span><span class="dv">2025</span> <span class="sc">-</span> <span class="dv">2024</span>                                <span class="co"># years since the cut took effect</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mar =</span> <span class="fu">c</span>(<span class="fl">4.2</span>, <span class="fl">4.6</span>, <span class="dv">1</span>, <span class="fl">6.5</span>), <span class="at">las =</span> <span class="dv">1</span>, <span class="at">cex =</span> <span class="fl">1.15</span>)</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(<span class="fu">range</span>(ev), <span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.5</span>, <span class="fl">0.65</span>), <span class="at">type =</span> <span class="st">"n"</span>, <span class="at">xaxt =</span> <span class="st">"n"</span>, <span class="at">bty =</span> <span class="st">"l"</span>,</span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="st">"Years since the cut took effect (0 = 2024)"</span>, <span class="at">ylab =</span> <span class="st">"Change since 2023 (acre-feet per acre)"</span>)</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a><span class="fu">rect</span>(<span class="sc">-</span><span class="fl">0.5</span>, <span class="sc">-</span><span class="dv">1</span>, <span class="fl">1.5</span>, <span class="dv">1</span>, <span class="at">col =</span> <span class="st">"grey93"</span>, <span class="at">border =</span> <span class="cn">NA</span>)             <span class="co"># the years with the new budget</span></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">h =</span> <span class="dv">0</span>, <span class="at">col =</span> <span class="st">"grey40"</span>, <span class="at">lty =</span> <span class="dv">3</span>)</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a><span class="fu">axis</span>(<span class="dv">1</span>, <span class="at">at =</span> ev, <span class="at">labels =</span> <span class="fu">paste0</span>(ev, <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>, <span class="dv">2019</span><span class="sc">:</span><span class="dv">2025</span>), <span class="at">padj =</span> <span class="fl">0.5</span>)</span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a><span class="fu">matlines</span>(ev, <span class="fu">t</span>(rel[is_open, ]), <span class="at">lty =</span> <span class="dv">1</span>, <span class="at">col =</span> <span class="fu">adjustcolor</span>(<span class="st">"grey50"</span>, <span class="fl">0.45</span>))</span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>med_rel <span class="ot">&lt;-</span> <span class="fu">apply</span>(rel[is_open, ], <span class="dv">2</span>, median)</span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a><span class="fu">lines</span>(ev, med_rel, <span class="at">lwd =</span> <span class="dv">4</span>); <span class="fu">points</span>(ev, med_rel, <span class="at">pch =</span> <span class="dv">19</span>, <span class="at">cex =</span> <span class="fl">1.2</span>)</span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a><span class="fu">lines</span>(ev, rel[<span class="sc">!</span>is_open, ], <span class="at">lwd =</span> <span class="dv">3</span>, <span class="at">lty =</span> <span class="dv">2</span>, <span class="at">col =</span> <span class="st">"firebrick"</span>)</span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a><span class="fu">text</span>(<span class="fl">1.1</span>, med_rel[<span class="dv">7</span>], <span class="st">"Median course"</span>, <span class="at">adj =</span> <span class="dv">0</span>, <span class="at">font =</span> <span class="dv">2</span>, <span class="at">xpd =</span> <span class="cn">NA</span>)</span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a><span class="fu">text</span>(<span class="fl">1.1</span>, rel[<span class="sc">!</span>is_open, <span class="dv">7</span>] <span class="sc">-</span> <span class="fl">0.06</span>, <span class="st">"Badlands"</span>, <span class="at">adj =</span> <span class="dv">0</span>, <span class="at">col =</span> <span class="st">"firebrick"</span>, <span class="at">font =</span> <span class="dv">2</span>, <span class="at">xpd =</span> <span class="cn">NA</span>)</span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a><span class="fu">text</span>(<span class="fl">0.5</span>, <span class="fl">0.62</span>, <span class="st">"New budget"</span>, <span class="at">font =</span> <span class="dv">3</span>, <span class="at">xpd =</span> <span class="cn">NA</span>)</span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(rel[is_open, <span class="st">"gap.2025"</span>] <span class="sc">&gt;</span> <span class="dv">0</span>)                      <span class="co"># courses above their 2023 level in 2025</span></span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; [1] 29</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<p><strong>The yearly medians.</strong> Without the ring, the median open course lost 2.29, 2.51, 2.40, 2.36, 2.11, 2.23 and 2.13 acre-feet per acre of outline from 2019 to 2025. The ring’s median moved with it: 1.15 to 1.18 in most years and 1.07 in 2023, a cooler year. So the yearly totals mostly show the weather.</p>
+<p><strong>Why the budget and OpenET differ.</strong> The budget, 4.0 acre-feet per irrigated acre a year from 2024, counts the water a utility delivers to the course. OpenET counts the water that leaves as vapour from all ground inside the outline. Some delivered water drains below the roots, and an outline holds unwatered ground. So the two numbers cannot be compared directly, and a course can cut deliveries without a large change in what evaporates.</p>
+</section>
+<section id="outline-mix" class="level2">
+<h2 class="anchored" data-anchor-id="outline-mix">Unwatered ground inside the outlines</h2>
+<div class="slide-text">
+<p>Each course outline covers the watered grass and the unwatered ground between the fairways. So each acre of watered grass loses more water than our per-acre numbers show.</p>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/27-satellite-gee/f08_outline_mix.png" class="nostretch img-fluid quarto-figure quarto-figure-center figure-img" style="width:76.0%"></p>
+</figure>
+</div>
+<p><span class="source">The cells come from OpenET’s July 2024 image, <code>data/et_2024_07.tif</code> (CC BY 4.0). Outlines © OpenStreetMap contributors (ODbL).</span></p>
+<p>OpenET misses by 15.8 mm a month on average against ground stations on cropland (<a href="https://doi.org/10.1038/s44221-023-00181-7">Volk et al., Nature Water, 2024</a>). They tested no turf sites.</p>
+<p>The Revere Golf Club lost the least of the open courses in 2024, 1.60 acre-feet per acre of outline over 535 acres. Badlands, unwatered since 2016, lost 0.6 to 0.8 acre-feet per acre a year. The budget also counts water applied, and some applied water drains below the roots and never evaporates.</p>
+<p><strong>Volk et al.&nbsp;in full.</strong> They compared OpenET’s ensemble with 152 ground stations across the contiguous US, most of them towers that measure the water vapour leaving the land. On cropland the ensemble missed by 15.8 mm a month on average, 17 percent of the mean. Errors were larger on desert shrubland and grassland. The paper tests no irrigated urban grass or golf courses.</p>
+</section>
+<section id="summary" class="level2">
+<h2 class="anchored" data-anchor-id="summary">Summary</h2>
+<div class="slide-text">
+<p>Google runs your script on the computers that store the images.</p>
+<ul>
+<li>Use Earth Engine for many images and a small result, like our 206 KB table from 96 GB of images.</li>
+<li>Read the dataset page. Save its ID and the date of your run.</li>
+<li>Google sets the limits and the terms of use.</li>
+<li>In the papers I found, economists most often average a catalog dataset over zip codes or plots.</li>
+<li>Against the land around them, the golf courses show no drop in water lost when the 2024 budget cut began.</li>
+</ul>
+</div>
+</section>
+<section id="practice" class="level2">
+<h2 class="anchored" data-anchor-id="practice">Practice</h2>
+<div class="cell" data-layout-align="center" data-exercise="true" data-script="Practice">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Practice. Tasks 1 to 6 run in the 27-satellite-gee folder after the slides' code has built</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="co"># golf, yr, open, med and bad. Task 7 needs only a browser.</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="co"># The table</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="co">#  1. Courses ranked in 2024. Which three open courses lost the most acre-feet per acre of</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="co">#     outline, and which lost the least?</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="co">#  2. Years compared. How many of the 38 open courses lost less in 2023 than in 2022, and how</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="co">#     many lost more in 2024 than in 2023? Then compare each course's mean for 2024-2025 with</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a><span class="co">#     its mean for 2019-2022. Hint: reshape() puts one course per row with a column per year.</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a><span class="co">#  3. Summer's share. Weight each course by its acres. What share of the open courses' 2024</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a><span class="co">#     water left in June, July and August?</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a><span class="co">#  4. Total acre-feet. Keep acres in the yearly table with</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a><span class="co">#     aggregate(et_mm ~ name + status + acres + year, ...). Multiply acre-feet per acre by acres</span></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a><span class="co">#     and sum over the open courses for each year.</span></span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a><span class="co">#  5. The closed course. Divide Badlands' yearly value by the open median.</span></span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a><span class="co"># On your own computer</span></span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a><span class="co">#  6. July 2024 in R. Use exactextractr::exact_extract(r, courses, "mean") on</span></span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a><span class="co">#     data/et_2024_07.tif and data_clean/golf_courses.gpkg, after st_transform() to the image's</span></span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a><span class="co">#     coordinate system (EPSG:32611). Compare with the table's 2024-07 rows.</span></span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a><span class="co"># In the catalog</span></span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a><span class="co">#  7. Rainfall's page. Find CHIRPS daily in the Earth Engine catalog. Report its pixel size,</span></span>
+<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a><span class="co">#     first date, unit and terms of use.</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solutions
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Courses ranked in 2024</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>o24 <span class="ot">&lt;-</span> open[open<span class="sc">$</span>year <span class="sc">==</span> <span class="st">"2024"</span>, ]</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>o24 <span class="ot">&lt;-</span> o24[<span class="fu">order</span>(<span class="sc">-</span>o24<span class="sc">$</span>af_acre), <span class="fu">c</span>(<span class="st">"name"</span>, <span class="st">"af_acre"</span>)]</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(o24, <span class="dv">3</span>)</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;                             name  af_acre</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 221     Shadow Creek Golf Course 3.917871</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 212          Las Vegas Golf Club 3.330326</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 213 Las Vegas National Golf Club 3.327425</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="fu">tail</span>(o24, <span class="dv">1</span>)</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;                     name  af_acre</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 229 The Revere Golf Club 1.602819</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>yr[yr<span class="sc">$</span>af_acre <span class="sc">&gt;</span> <span class="dv">4</span>, <span class="fu">c</span>(<span class="st">"name"</span>, <span class="st">"year"</span>, <span class="st">"af_acre"</span>)]</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;                        name year  af_acre</span></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 65 Shadow Creek Golf Course 2020 4.004151</span></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Years compared</span></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>w <span class="ot">&lt;-</span> <span class="fu">reshape</span>(open[, <span class="fu">c</span>(<span class="st">"name"</span>, <span class="st">"year"</span>, <span class="st">"af_acre"</span>)], <span class="at">idvar =</span> <span class="st">"name"</span>, <span class="at">timevar =</span> <span class="st">"year"</span>,</span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>             <span class="at">direction =</span> <span class="st">"wide"</span>)</span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(w<span class="sc">$</span>af_acre<span class="fl">.2023</span> <span class="sc">&lt;</span> w<span class="sc">$</span>af_acre<span class="fl">.2022</span>)</span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; [1] 37</span></span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(w<span class="sc">$</span>af_acre<span class="fl">.2024</span> <span class="sc">&gt;</span> w<span class="sc">$</span>af_acre<span class="fl">.2023</span>)</span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; [1] 35</span></span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a>before <span class="ot">&lt;-</span> <span class="fu">rowMeans</span>(w[, <span class="fu">paste0</span>(<span class="st">"af_acre."</span>, <span class="dv">2019</span><span class="sc">:</span><span class="dv">2022</span>)])</span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a>after  <span class="ot">&lt;-</span> <span class="fu">rowMeans</span>(w[, <span class="fu">paste0</span>(<span class="st">"af_acre."</span>, <span class="dv">2024</span><span class="sc">:</span><span class="dv">2025</span>)])</span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a>w<span class="sc">$</span>change <span class="ot">&lt;-</span> after <span class="sc">-</span> before</span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">lower_after =</span> <span class="fu">sum</span>(after <span class="sc">&lt;</span> before), <span class="at">median_change =</span> <span class="fu">round</span>(<span class="fu">median</span>(w<span class="sc">$</span>change), <span class="dv">2</span>))</span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   lower_after median_change </span></span>
+<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;          33.0          -0.1</span></span>
+<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="fu">median</span>(before), <span class="fu">median</span>(after)), <span class="dv">2</span>)</span>
+<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; [1] 2.38 2.21</span></span>
+<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(w[<span class="fu">order</span>(w<span class="sc">$</span>change), <span class="fu">c</span>(<span class="st">"name"</span>, <span class="st">"change"</span>)], <span class="dv">3</span>)</span>
+<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;                       name     change</span></span>
+<span id="cb11-32"><a href="#cb11-32" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 8 Canyon Gate Country Club -0.4878539</span></span>
+<span id="cb11-33"><a href="#cb11-33" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 4      Anthem Country Club -0.3646864</span></span>
+<span id="cb11-34"><a href="#cb11-34" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 7    Bear's Best Las Vegas -0.3316220</span></span>
+<span id="cb11-35"><a href="#cb11-35" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Summer's share, weighted by acres and unweighted</span></span>
+<span id="cb11-36"><a href="#cb11-36" aria-hidden="true" tabindex="-1"></a>s <span class="ot">&lt;-</span> golf[golf<span class="sc">$</span>status <span class="sc">==</span> <span class="st">"open"</span> <span class="sc">&amp;</span> golf<span class="sc">$</span>year <span class="sc">==</span> <span class="st">"2024"</span>, ]</span>
+<span id="cb11-37"><a href="#cb11-37" aria-hidden="true" tabindex="-1"></a>summer <span class="ot">&lt;-</span> s<span class="sc">$</span>mon <span class="sc">%in%</span> <span class="dv">6</span><span class="sc">:</span><span class="dv">8</span></span>
+<span id="cb11-38"><a href="#cb11-38" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> <span class="fu">c</span>(<span class="at">weighted   =</span> <span class="fu">sum</span>(s<span class="sc">$</span>et_mm[summer] <span class="sc">*</span> s<span class="sc">$</span>acres[summer]) <span class="sc">/</span> <span class="fu">sum</span>(s<span class="sc">$</span>et_mm <span class="sc">*</span> s<span class="sc">$</span>acres),</span>
+<span id="cb11-39"><a href="#cb11-39" aria-hidden="true" tabindex="-1"></a>              <span class="at">unweighted =</span> <span class="fu">sum</span>(s<span class="sc">$</span>et_mm[summer]) <span class="sc">/</span> <span class="fu">sum</span>(s<span class="sc">$</span>et_mm)), <span class="dv">1</span>)</span>
+<span id="cb11-40"><a href="#cb11-40" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   weighted unweighted </span></span>
+<span id="cb11-41"><a href="#cb11-41" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;       44.0       44.6</span></span>
+<span id="cb11-42"><a href="#cb11-42" aria-hidden="true" tabindex="-1"></a><span class="co"># 4. Total acre-feet</span></span>
+<span id="cb11-43"><a href="#cb11-43" aria-hidden="true" tabindex="-1"></a>yr2 <span class="ot">&lt;-</span> <span class="fu">aggregate</span>(et_mm <span class="sc">~</span> name <span class="sc">+</span> status <span class="sc">+</span> acres <span class="sc">+</span> year, <span class="at">data =</span> golf, <span class="at">FUN =</span> sum)</span>
+<span id="cb11-44"><a href="#cb11-44" aria-hidden="true" tabindex="-1"></a>yr2<span class="sc">$</span>af <span class="ot">&lt;-</span> yr2<span class="sc">$</span>et_mm <span class="sc">/</span> <span class="fl">304.8</span> <span class="sc">*</span> yr2<span class="sc">$</span>acres</span>
+<span id="cb11-45"><a href="#cb11-45" aria-hidden="true" tabindex="-1"></a>o2 <span class="ot">&lt;-</span> yr2[yr2<span class="sc">$</span>status <span class="sc">==</span> <span class="st">"open"</span>, ]</span>
+<span id="cb11-46"><a href="#cb11-46" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">tapply</span>(o2<span class="sc">$</span>af, o2<span class="sc">$</span>year, sum))</span>
+<span id="cb11-47"><a href="#cb11-47" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;  2019  2020  2021  2022  2023  2024  2025 </span></span>
+<span id="cb11-48"><a href="#cb11-48" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 16826 18034 17260 17169 15494 16821 15951</span></span>
+<span id="cb11-49"><a href="#cb11-49" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="fu">median</span>(o2<span class="sc">$</span>af[o2<span class="sc">$</span>year <span class="sc">==</span> <span class="st">"2024"</span>]), <span class="fu">mean</span>(o2<span class="sc">$</span>af[o2<span class="sc">$</span>year <span class="sc">==</span> <span class="st">"2024"</span>])))</span>
+<span id="cb11-50"><a href="#cb11-50" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; [1] 406 443</span></span>
+<span id="cb11-51"><a href="#cb11-51" aria-hidden="true" tabindex="-1"></a><span class="co"># 5. The closed course over the open median</span></span>
+<span id="cb11-52"><a href="#cb11-52" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(bad<span class="sc">$</span>af_acre <span class="sc">/</span> med, <span class="dv">2</span>)</span>
+<span id="cb11-53"><a href="#cb11-53" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2019 2020 2021 2022 2023 2024 2025 </span></span>
+<span id="cb11-54"><a href="#cb11-54" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 0.35 0.31 0.29 0.31 0.28 0.35 0.36</span></span>
+<span id="cb11-55"><a href="#cb11-55" aria-hidden="true" tabindex="-1"></a><span class="co"># 6. July 2024 in R</span></span>
+<span id="cb11-56"><a href="#cb11-56" aria-hidden="true" tabindex="-1"></a>want <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"sf"</span>, <span class="st">"terra"</span>, <span class="st">"exactextractr"</span>)</span>
+<span id="cb11-57"><a href="#cb11-57" aria-hidden="true" tabindex="-1"></a>need <span class="ot">&lt;-</span> want[<span class="sc">!</span>(want <span class="sc">%in%</span> <span class="fu">installed.packages</span>()[,<span class="st">"Package"</span>])]</span>
+<span id="cb11-58"><a href="#cb11-58" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">length</span>(need)) <span class="fu">install.packages</span>(need)</span>
+<span id="cb11-59"><a href="#cb11-59" aria-hidden="true" tabindex="-1"></a><span class="fu">invisible</span>(<span class="fu">lapply</span>(want, <span class="cf">function</span>(i) <span class="fu">require</span>(i, <span class="at">character.only=</span><span class="cn">TRUE</span>)))</span>
+<span id="cb11-60"><a href="#cb11-60" aria-hidden="true" tabindex="-1"></a><span class="fu">rm</span>(want, need)</span>
+<span id="cb11-61"><a href="#cb11-61" aria-hidden="true" tabindex="-1"></a>r <span class="ot">&lt;-</span> <span class="fu">rast</span>(<span class="st">"data/et_2024_07.tif"</span>)</span>
+<span id="cb11-62"><a href="#cb11-62" aria-hidden="true" tabindex="-1"></a>courses <span class="ot">&lt;-</span> <span class="fu">st_transform</span>(<span class="fu">st_read</span>(<span class="st">"data_clean/golf_courses.gpkg"</span>, <span class="at">quiet =</span> <span class="cn">TRUE</span>), <span class="fu">crs</span>(r))</span>
+<span id="cb11-63"><a href="#cb11-63" aria-hidden="true" tabindex="-1"></a>courses<span class="sc">$</span>et_r <span class="ot">&lt;-</span> <span class="fu">exact_extract</span>(r, courses, <span class="st">"mean"</span>, <span class="at">progress =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb11-64"><a href="#cb11-64" aria-hidden="true" tabindex="-1"></a>jul <span class="ot">&lt;-</span> golf[golf<span class="sc">$</span>month <span class="sc">==</span> <span class="st">"2024-07"</span>, <span class="fu">c</span>(<span class="st">"name"</span>, <span class="st">"et_mm"</span>)]</span>
+<span id="cb11-65"><a href="#cb11-65" aria-hidden="true" tabindex="-1"></a>both <span class="ot">&lt;-</span> <span class="fu">merge</span>(<span class="fu">st_drop_geometry</span>(courses)[, <span class="fu">c</span>(<span class="st">"name"</span>, <span class="st">"et_r"</span>)], jul, <span class="at">by =</span> <span class="st">"name"</span>)</span>
+<span id="cb11-66"><a href="#cb11-66" aria-hidden="true" tabindex="-1"></a>both<span class="sc">$</span>diff <span class="ot">&lt;-</span> <span class="fu">abs</span>(both<span class="sc">$</span>et_r <span class="sc">-</span> both<span class="sc">$</span>et_mm)</span>
+<span id="cb11-67"><a href="#cb11-67" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">courses =</span> <span class="fu">nrow</span>(both), <span class="at">median =</span> <span class="fu">median</span>(both<span class="sc">$</span>diff), <span class="at">largest =</span> <span class="fu">max</span>(both<span class="sc">$</span>diff)), <span class="dv">3</span>)</span>
+<span id="cb11-68"><a href="#cb11-68" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; courses  median largest </span></span>
+<span id="cb11-69"><a href="#cb11-69" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;  39.000   0.014   0.052</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>In task 1, Shadow Creek lost the most in 2024 (3.92 acre-feet per acre of outline), then Las Vegas Golf Club and Las Vegas National (3.33 each). The Revere lost the least, 1.60. No open course passed 4.0 in 2024. The only course-year above 4.0 is Shadow Creek in 2020, at 4.004. In task 2, 37 of the 38 open courses lost less in 2023 than in 2022, and 35 lost more in 2024 than in 2023. 33 of 38 have a lower mean in 2024 and 2025 than in 2019 to 2022. The median change is −0.10, and the two medians are 2.38 and 2.21. The largest drops are Canyon Gate (−0.49), Anthem (−0.36) and Bear’s Best (−0.33). In task 3, 44.0% of the 2024 water left in June, July and August, weighting by acres. Counting each course the same gives 44.6%. In task 4, the open courses lost 16,826, 18,034, 17,260, 17,169, 15,494, 16,821 and 15,951 acre-feet from 2019 to 2025. In 2024 the median course lost 406 acre-feet and the mean course 443. LVVWD says an average course “consumes about 725 acre-feet of water each year”, which counts water applied. In task 5, Badlands lost 0.28 to 0.36 times the open median. In task 6, R and Earth Engine differ by 0.014 mm for the median course and by 0.052 mm at most. In task 7, CHIRPS daily (<code>UCSB-CHG/CHIRPS/DAILY</code>) has 5,566 m pixels and starts on 1 January 1981. Its band <code>precipitation</code> is in mm per day, and the data are in the public domain.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="reference" class="level2">
+<h2 class="anchored" data-anchor-id="reference">Quick reference</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Function</th>
+<th style="text-align: left;">What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>ee.FeatureCollection()</code></td>
+<td style="text-align: left;">opens a table of shapes in Earth Engine</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>ee.ImageCollection()</code></td>
+<td style="text-align: left;">opens a stack of images in Earth Engine</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>.filterDate()</code></td>
+<td style="text-align: left;">keeps the images in a date range, end date left out</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>.filterBounds()</code></td>
+<td style="text-align: left;">keeps the images that cover a set of shapes</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>.select()</code></td>
+<td style="text-align: left;">keeps some bands</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>.map()</code></td>
+<td style="text-align: left;">applies a function to every image or shape of a collection</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>.reduceRegions()</code></td>
+<td style="text-align: left;">summarises an image inside each shape of a table</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>ee.Reducer.mean()</code></td>
+<td style="text-align: left;">the mean, weighting edge cells by their share inside</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>.flatten()</code></td>
+<td style="text-align: left;">stacks a collection of tables into one table</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>print()</code></td>
+<td style="text-align: left;">shows a result in the Console</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>Export.table.toDrive()</code></td>
+<td style="text-align: left;">creates a task that writes a table to Google Drive</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>aggregate()</code></td>
+<td style="text-align: left;">sums or averages a column within groups</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>tapply()</code></td>
+<td style="text-align: left;">applies a function to a column within groups</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>exact_extract()</code></td>
+<td style="text-align: left;">the mean of a raster inside each polygon, in R</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="sources" class="level2">
+<h2 class="anchored" data-anchor-id="sources">Sources</h2>
+<p>OpenET: monthly ensemble evapotranspiration, <code>projects/openet/assets/ensemble/conus/gridmet/monthly/v2_1</code>, CC BY 4.0, credit “OpenET, CC BY 4.0”. Course outlines: © OpenStreetMap contributors, Open Database License (ODbL). Forest change: Hansen et al.&nbsp;(Science, 2013), current version, CC BY 4.0. Catalog pages and previews: Earth Engine Data Catalog, captured 1 December 2026 without signing in. Code Editor screens: my account, 1 December 2026. Community catalog: gee-community-catalog.org, read on 1 December 2026. Paper figures: the working-paper versions linked on their slides. The README in the zip gives each source’s address and licence.</p>
+<p><strong>Links:</strong> <a href="27-satellite-gee-slides.html">slides</a> · <a href="../../fall-2026/syllabus.html">Syllabus</a></p>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/arielortizbobea\.github\.io\/aem6850\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
