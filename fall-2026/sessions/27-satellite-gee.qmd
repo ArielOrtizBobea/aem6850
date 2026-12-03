@@ -1,68 +1,2057 @@
 ---
-title: "27 · Satellite II: Earth Engine"
+title: "27 · Google Earth Engine"
 subtitle: "Thursday, Dec 3, 2026"
-pagetitle: "AEM 6850 · 27 Satellite II: Earth Engine"
+pagetitle: "AEM 6850 · 27 Google Earth Engine"
+resources:
+  - figures/27-satellite-gee/wynn.html
+  - figures/27-satellite-gee/wynn/*
+  - figures/27-satellite-gee/valley.html
+  - figures/27-satellite-gee/valley/*
+execute:
+  echo: true
+format:
+  html:
+    toc: true
+    toc-depth: 2
+  revealjs:
+    output-file: 27-satellite-gee-slides.html
+    theme: [default, slides.scss, slides-two-level.scss]
+    template-partials:
+      - title-slide.html
+    include-after-body: _keep-slides.html
+    footer: "AEM 6850 · Session 27"
+    slide-number: c/t
+    controls: true
+    incremental: false
+    code-line-numbers: false
+    code-overflow: scroll
+    history: false
+    link-external-newwindow: true
 ---
 
-::: {.callout-note appearance="simple"}
-Materials for this session are not published yet. They appear here
-before class.
-:::
+```{r}
+#| purl: false
+#| include: false
+knitr::opts_chunk$set(
+  comment = "#>",
+  collapse = TRUE,
+  fig.width = 9,
+  fig.height = 4.4,
+  fig.align = "center",
+  fig.show = "hold",
+  dpi = 150
+)
+options(width = 100)
+# Every chunk runs in the project folder, so the paths on the page are the
+# paths students use.
+session_dir <- getwd()
+knitr::opts_knit$set(root.dir = file.path(session_dir, "data/27-satellite-gee"))
+```
+
+::: {.content-hidden when-format="revealjs"}
+
+[Slides](27-satellite-gee-slides.html) · [Live script](27-satellite-gee.R) ·
+[Source](https://github.com/ArielOrtizBobea/aem6850/blob/main/fall-2026/sessions/27-satellite-gee.qmd) ·
+[the project](data/27-satellite-gee.zip)
+
+In this session we meet Google Earth Engine. It is a Google service that holds
+satellite archives and runs your code on the computers that store them. We see
+where it came from, when it is worth using, and what you give up by using it.
+We read how economists have used it, and we find datasets in its public catalog.
+Last, we follow one Earth Engine script step by step. It measures the water that
+leaves 39 Las Vegas golf courses each month, and we turn its table into yearly
+figures in R.
+
+**The project.** Download the [zip on this page](data/27-satellite-gee.zip)
+(about 2 MB), unzip it and open `27-satellite-gee.Rproj`. R then starts in the
+project folder, and every path on the slides is relative to it. The R code on
+the slides uses base R only. Practice task 6 installs `sf`, `terra` and
+`exactextractr` if they are missing. The Earth Engine script,
+`code/1_golf_et.js`, runs in Google's Code Editor and needs an account. Its table
+ships in `data/`, so you need no account, key or network to run the R code. The
+folder's `README.md` says where each file came from and under what licence.
 
 ## Objectives {#objectives}
 
-By the end of this session you can:
+After the 42 minutes you can:
 
-- Say when to send the computation to the data instead of downloading
-  the data to your machine.
-- Find a dataset in the catalog and read its documentation.
-- Filter an image collection by date, place and cloud cover.
-- Reduce a collection over your own polygons and load the table in R.
-- Estimate golf-course water use from evapotranspiration data and
-  compare it with the water budgets an agency publishes.
+1. Say what Google Earth Engine is and how it came about.
+2. Explain how it works. The script describes a computation, Google's computers
+   run it where the images are stored, and only the result comes back.
+3. Decide when a question needs Earth Engine, and weigh what you give up by
+   using it.
+4. Name the uses economists make of it most often, and a few rarer ones.
+5. Find a public dataset in the catalog and read its page for pixel size, dates,
+   units and terms of use.
+6. Read a short script that filters a collection of images and averages it
+   inside your own polygons.
 
-## What we cover {#coverage}
+This session leaves out writing and debugging Earth Engine code yourself,
+training a classifier on Google's computers, exporting images, and setting up
+the R and Python clients.
 
-- Satellite archives in economics:
-  - [Burgess et al. (QJE, 2012)](https://doi.org/10.1093/qje/qjs034) built yearly deforestation
-    data for Indonesia from satellite imagery and found that splitting districts raised
-    deforestation.
-  - [Assunção, Gandour & Rocha (AEJ: Applied, 2023)](https://doi.org/10.1257/app.20200196) used
-    Brazil's satellite deforestation alerts, with clouds that block detection as a source of
-    variation in enforcement, to show that monitoring curbs clearing in the Amazon.
-  - [Garg, Jagnani & Pullabhotla (AEJ: Policy, 2024)](https://doi.org/10.1257/pol.20220422)
-    counted satellite fire detections within 10 km of about 11,000 Indian villages and found
-    that new rural roads raised crop burning and downwind infant mortality.
-- **Sending the computation to the data.** Some questions need more pixels than your disk holds,
-  such as a decade of images over a continent. Google Earth Engine, a Google service that holds
-  satellite archives, runs your code on the computers that store the data (server-side
-  computation), and only the result comes back.
-- The data catalog, the searchable list of datasets the service holds: Landsat, Sentinel, MODIS
-  and derived products. Reading a documentation page for units, cloud masks and the scale
-  factor, the number you multiply stored values by to get real units.
-- Filtering an image collection (a stack of images of one kind, such as every Landsat image of a
-  region) by date range, bounding box and cloud cover. Print the number of images left and
-  compare it with the count you expect from how often the satellite passes over.
-- Server-side thinking. A loop that works in R hangs in Earth Engine, because the work runs on
-  remote machines. You map a function over the collection (apply it to every image) and then
-  apply a reducer, which collapses many values into one, such as a mean. Each call takes a
-  scale, the pixel size in metres at which the calculation runs.
-- **`reduceRegions()`.** Zonal statistics over your own polygons (closed shapes on a map, such
-  as fields or counties) summarise the pixel values inside each one, such as mean rainfall per
-  county or greenness per field. Export the table as a file, load it in R as a data frame, and
-  verify it by reducing one small polygon with `terra` and comparing the two numbers.
-- Derived products and where each is weakest: land-cover maps, and evapotranspiration (water
-  leaving the land as vapour, from soil evaporation plus water released by plants) from OpenET,
-  a public dataset estimated from satellite images at 30-metre pixels across the contiguous US.
-- **Application: golf-course water use under drought restrictions.** When a drought brings
-  limits on outdoor watering, do golf courses cut back? Golf-course polygons combined with OpenET
-  evapotranspiration. Compare each course with the land around it to see whether it is watered,
-  then convert the difference to consumptive use (water that evaporates or is taken up by plants
-  and does not return to rivers or aquifers) in acre-feet per year (an acre-foot covers one acre
-  one foot deep). Reconcile each estimate with the water budget, the yearly amount a regional
-  agency says the course needs or may use.
-- **When to stay local.** Small areas, one scene, or work you must rerun exactly. Cache the
-  exported table and commit it.
-- Access: register for noncommercial Earth Engine use at least a week before class, since
-  approval can take a few days. A setup guide with a first test script comes with the session
-  materials.
+:::
+
+## Plan for today {#plan}
+
+::: {.slide-text}
+
+What we are going to do today
+
+1. **What Earth Engine is**\
+   [Free Landsat images · what Earth Engine is · the Code Editor · common tasks]{.topics}
+2. **When to use Earth Engine**\
+   [Three tests · new versions of datasets · two ways to run a script]{.topics}
+3. **Uses in economics**\
+   [What 443 papers studied · averaging over zip codes · new maps]{.topics}
+4. **Finding public datasets**\
+   [The catalog · a dataset page · Exercise 1]{.topics}
+5. **An application to golf in Las Vegas**\
+   [Golf water budgets · seven steps · the table in R]{.topics}
+
+:::
+
+[Today's code and data are in [27-satellite-gee.zip](data/27-satellite-gee.zip)
+(about 2 MB). You need no Earth Engine account today. We learn when a question
+needs Earth Engine, and we read one script that uses it. We leave aside writing
+your own Earth Engine code.]{.source}
+
+::: {.notes}
+Clock: part 1 at minute 1, part 2 at 9, part 3 at 15, part 4 at 23, Exercise 1
+from 26.5 to 29.5, part 5 at 30, the Run at about 34, the R slides from 38,
+Summary at 41.
+:::
+
+# 1 · What Earth Engine is {#part-what}
+
+## Earth Engine began with free Landsat images {#landsat}
+
+::::: {.columns}
+
+:::: {.column width="48%"}
+
+::: {.slide-text}
+
+In 2008 the US government made every Landsat image free. After 2008, users
+downloaded 5,775 scenes a day, up from 53.
+
+- A scene is one Landsat image, about 185 km across. Its pixels, or cells, are
+  30 m wide (80 m before 1982).
+- [Landsat](https://www.usgs.gov/landsat-missions) satellites have photographed
+  the Earth since 1972. The US Geological Survey (USGS) keeps every image in one
+  archive.
+- [One satellite](https://www.usgs.gov/landsat-missions/landsat-8) photographs
+  the same ground every 16 days. With two satellites in orbit, we get an image
+  every 8 days.
+
+:::
+
+::::
+
+:::: {.column width="50%"}
+
+![](figures/27-satellite-gee/f05_landsat_bars.png){width="100%" fig-align="center"}
+
+[From USGS, ["Free and open Landsat data unleashed the power of remote sensing a
+decade ago"](https://www.usgs.gov/news/free-open-landsat-data-unleashed-power-remote-sensing-decade-ago).]{.source}
+
+::::
+
+:::::
+
+::: {.content-visible unless-format="revealjs"}
+
+USGS signed the free-data policy in January 2008 and announced it in April 2008.
+The older Landsat images were released by the end of that year. In the 2009
+fiscal year, users downloaded more than 1 million scenes. USGS charged for scenes
+before 2008.
+
+**Landsat in space and time** (USGS mission pages, read 2 December 2026).
+Landsat 1 to 3 (1972 to 1983) carried a scanner with 80 m pixels. Landsat 4 and 5
+(1982 to 2013) and Landsat 7 (from 1999) record 30 m pixels, with a 15 m
+black-and-white band on Landsat 7. Landsat 8 (2013) and Landsat 9 (2021) record
+30 m pixels and a thermal band at 100 m. Each satellite repeats its path every 16
+days, and Landsat 9 flies 8 days offset from Landsat 8. A scene covers a swath
+185 km wide. In 2020 USGS stated that over 10 million Landsat scenes were
+available for download.
+
+:::
+
+## Google announces Earth Engine in 2010 {#launch}
+
+::: {.slide-text}
+
+Google copied the Landsat archive onto its own computers. In December 2010,
+Google
+[announced](https://blog.google/outreach-initiatives/sustainability/introducing-google-earth-engine/)
+Earth Engine at the UN climate conference in Cancún, Mexico.
+
+:::
+
+![](figures/27-satellite-gee/f01_timeline.png){width="100%" fig-align="center"}
+
+::: {.slide-text}
+
+- Google says Earth Engine holds "over eighty petabytes" of data
+  ([home page](https://earthengine.google.com/), read 30 November 2026). A
+  petabyte is a million gigabytes.
+- [Gorelick et al. (Remote Sensing of Environment,
+  2017)](https://doi.org/10.1016/j.rse.2017.06.031) describe Earth Engine.
+  Google asks users to cite it in its [FAQ](https://earthengine.google.com/faq/).
+- OpenAlex, a free index of research papers, counted 18,481 papers citing
+  Gorelick et al. on 2 December 2026.
+
+:::
+
+::: {.content-visible unless-format="revealjs"}
+
+Earth Engine stays free for research, teaching and nonprofit use. In June 2022
+Google [opened it to businesses](https://blog.google/products-and-platforms/products/earth/introducing-earth-engine-for-governments-and-businesses/)
+as a paid service. Every request now goes through
+a Google Cloud project that is registered for commercial or noncommercial use.
+The catalog's home page says the archive holds "more than forty years of
+historical imagery".
+
+:::
+
+## What Earth Engine is {#what-ee}
+
+::: {.slide-text}
+
+Earth Engine stores satellite and map data. Google's computers run your code on
+that data.
+
+:::
+
+![](figures/27-satellite-gee/f12_what_ee.png){width="96%" fig-align="center"}
+
+::: {.slide-text}
+
+- Google copies public archives such as Landsat into its catalog.
+- Publishers such as OpenET keep their own datasets in Earth Engine. You can
+  upload yours too.
+- Earth Engine is free for research, teaching and nonprofit work. Businesses pay
+  through Google Cloud.
+
+:::
+
+::: {.content-visible unless-format="revealjs"}
+
+**Accounts.** Every request goes through a Google Cloud project registered for
+one of two uses. A noncommercial project is free; Google asks a few questions
+about the work before it approves it, and gives it a monthly allowance of
+computing time, as Google's [page on noncommercial
+use](https://developers.google.com/earth-engine/guides/noncommercial_tiers)
+describes. A commercial project is billed through Google Cloud like any other
+cloud service. Both reach the same data and the same functions.
+
+**Publishers.** A publisher is an organisation that keeps its own datasets in
+Earth Engine, such as OpenET or the Malaria Atlas Project. Google's [publisher
+page](https://developers.google.com/earth-engine/datasets/publisher) lists them.
+A publisher's data must be openly licensed, and the publisher commits to keep it
+up to date.
+
+:::
+
+## A global map of forest change {#global-forest}
+
+::: {.slide-text}
+
+Hansen and coauthors used Earth Engine to map forest loss and gain across the
+world. Their map has pixels 30\ m wide.
+
+:::
+
+::::: {.columns}
+
+:::: {.column width="64%"}
+
+![](figures/27-satellite-gee/f09_hansen.png){width="100%" fig-align="center"}
+
+[The map shows Rondônia, a state in the Brazilian Amazon. I drew the current
+version of Hansen et al.'s map in Earth Engine. Red is forest lost from 2001 to
+2025.]{.source}
+
+::::
+
+:::: {.column width="34%"}
+
+::: {.slide-text}
+
+- [Hansen et al. (Science, 2013)](https://doi.org/10.1126/science.1244693)
+  mapped forest from 2000 to 2012 with over 650,000 Landsat images.
+- Hansen's team updates the map every year. It is in Earth Engine's catalog.
+- On 2 December 2026, OpenAlex counted 14,396 papers citing Hansen et al.
+
+:::
+
+::::
+
+:::::
+
+::: {.content-visible unless-format="revealjs"}
+
+The authors' own post on Google's research blog says Hansen's map took "one
+million CPU-core hours on 10,000 computers in parallel". The map on the slide
+uses Hansen et al.'s current version, with the ID
+`UMD/hansen/global_forest_change_2025_v1_13`. Its loss year runs to 2025.
+OpenAlex is a free index of scholarly papers; Crossref counted 10,237 citing
+works the same day. Neither the University of Maryland nor Global Forest Watch
+publishes a count of downloads of the map.
+
+:::
+
+## A global map of surface water {#global-water}
+
+::: {.slide-text}
+
+Pekel and coauthors used Earth Engine to map the world's surface water each
+month since 1984.
+
+:::
+
+::::: {.columns}
+
+:::: {.column width="58%"}
+
+![](figures/27-satellite-gee/f11_lake_mead.png){width="92%" fig-align="center"}
+
+[Lake Mead is a reservoir on the Colorado River, east of Las Vegas. It lies on
+the Nevada–Arizona border ([zoom in on Google
+Maps](https://www.google.com/maps/place/Lake+Mead/@36.25,-114.55,10z/data=!3m1!1e3)).
+I drew the change from 1984 to 2021 in Earth Engine. Source: EC JRC/Google.]{.source}
+
+::::
+
+:::: {.column width="40%"}
+
+::: {.slide-text}
+
+- [Pekel et al. (Nature, 2016)](https://doi.org/10.1038/nature20584) used 3
+  million Landsat scenes.
+- One computer would have taken 1,212 years. Earth Engine took 45 days.
+- About 36% of the area Lake Mead covered in 1984 was land by 2021.
+- On 2 December 2026, OpenAlex counted 6,289 papers citing Pekel et al.
+
+:::
+
+::::
+
+:::::
+
+::: {.content-visible unless-format="revealjs"}
+
+The 1,212 years and the 45 days come from the Methods of Pekel et al., whose map
+used 3,066,102 Landsat scenes from March 1984 to October 2015. The current
+version, `JRC/GSW1_4/GlobalSurfaceWater`, runs from 1984 to 2021. Its band
+`transition` compares the first year with the last. Around Lake Mead, read at
+60 m, 315 square kilometres were water in both years, 199 were water in 1984
+and land by 2021, and 36 turned from water all year to water some months. The
+36% is 199 out of those 550. Crossref counted 5,066 citing works the same day.
+The European Commission's Joint Research Centre publishes no count of downloads.
+
+:::
+
+## How Earth Engine runs a script {#request}
+
+::: {.slide-text}
+
+Your script describes the work. Google runs it on the computers that store the
+images.
+
+- Today's example is the water that evaporates from 39 Las Vegas golf courses
+  each month.
+- Evapotranspiration is the water that leaves soil and plants as vapour. OpenET
+  publishes estimates of it in cells 30 m wide.
+
+:::
+
+![](figures/27-satellite-gee/f02_request.png){width="100%" fig-align="center"}
+
+[Google runs the script only when it asks for a result, such as a printed
+table, a map layer or an export. Google's guide calls this ["deferred
+execution"](https://developers.google.com/earth-engine/guides/deferred_execution).
+The numbers are from my run of our 39-line script.]{.source}
+
+::: {.content-visible unless-format="revealjs"}
+
+**What the numbers on the picture are.** One OpenET image over Las Vegas is
+19,000 × 30,000 cells, 570 million in all. One band of it takes 1.1 GB at 16 bits
+a cell. The 84 monthly images of 2019 to 2025 come to about 96 GB. The table
+that came back has 3,276 rows (39 courses × 84 months) and takes 206 KB. In the
+Code Editor the run took about 3 seconds.
+
+**Client and server objects.** In the Code Editor, a line such as
+`var et = ee.ImageCollection(...)` does not load any images. It builds a
+description of the work, a "server object" that lives on Google's side. Google
+runs the description only when the script asks for a result: a `print()`, a
+layer on the map, or an export. Google's guide calls this deferred execution.
+
+**Why `map()` replaces a loop.** A `for` loop in R runs on your computer, one
+step at a time. In Earth Engine the loop would run in your browser and send one
+request per month. `map()` instead hands Google the whole job at once, so
+Google's computers do the 84 months side by side.
+
+:::
+
+## The Earth Engine Code Editor {#need}
+
+::: {.slide-text}
+
+The Code Editor is the web page where you write and run Earth Engine scripts. It
+has five areas.
+
+:::
+
+::: {.r-stack}
+![](figures/27-satellite-gee/s0_tour_1.png){width="82%"}
+
+![](figures/27-satellite-gee/s0_tour_2.png){.fragment width="82%"}
+
+![](figures/27-satellite-gee/s0_tour_3.png){.fragment width="82%"}
+
+![](figures/27-satellite-gee/s0_tour_4.png){.fragment width="82%"}
+
+![](figures/27-satellite-gee/s0_tour_5.png){.fragment width="82%"}
+:::
+
+[I ran our golf script in the Code Editor in my account. You need no account
+today, because you only read the script.]{.source}
+
+::: {.content-visible unless-format="revealjs"}
+
+I captured the screens in this session in December 2026. The interface changes
+from time to time, and the steps stay the same.
+
+**Registering after class.** You need three things.
+
+1. A Google account.
+2. A Google Cloud project registered for noncommercial use of Earth Engine.
+   Google asks a few short questions about your work before it approves the
+   project. [Google's page on access](https://developers.google.com/earth-engine/guides/access)
+   walks through the steps.
+3. A browser. Open <https://code.earthengine.google.com>, paste
+   `code/1_golf_et.js` from the zip into the script area, and press Run.
+
+**The documentation inside the Code Editor.** The Docs tab, at the top left,
+explains every function. Here is its entry for `reduceRegions()`, the function
+our script uses to average inside each outline.
+
+![](figures/27-satellite-gee/s8_docs_half.png){width="70%" fig-align="center"}
+
+:::
+
+## Common tasks in Earth Engine {#tasks}
+
+::: {.slide-text}
+
+Most Earth Engine scripts pick images, compute a value in each image, combine the
+images and average the result inside polygons.
+
+:::
+
+| Task | Function |
+|:-----------------------------------------|:----------------------------------|
+| Keep the images of some dates and places | `filterDate()`, `filterBounds()` |
+| Compute a greenness index (NDVI) from two bands | `normalizedDifference()` |
+| Hide cloudy pixels using the image's cloud band | `updateMask()` |
+| Combine many images into one, such as a summer median | `median()`, `mean()` |
+| Average inside your own polygons | `reduceRegions()` |
+| Train a classifier on labelled points | `ee.Classifier.smileRandomForest()` |
+| Save a table or an image as a file | `Export.table.toDrive()`, `Export.image.toDrive()` |
+
+[A band is one layer of an image, such as red or near-infrared light. A
+classifier is a model that sorts pixels into classes, such as crop and forest.
+Earth Engine runs only its own functions. For a regression in R, export the
+numbers first. The Docs tab of the Code Editor and Google's [function
+reference](https://developers.google.com/earth-engine/apidocs) explain each one.
+Our golf script uses `filterDate()`, `filterBounds()`, `reduceRegions()` and
+`Export.table.toDrive()`.]{.source}
+
+# 2 · When to use Earth Engine {#part-when}
+
+## Three tests for Earth Engine {#tests}
+
+::: {.slide-text}
+
+Earth Engine pays off when you need many images or a large area. The data must
+be in Google's catalog, and the output must be small.
+
+:::
+
+![](figures/27-satellite-gee/f06_three_tests.png){width="100%" fig-align="center"}
+
+::: {.slide-text}
+
+- One image of one field is quicker on your computer.
+- You must upload your own drone photos first, as Step 2 does for the golf outlines.
+- Summarise a 10 m land map of the US in Earth Engine before you download it.
+
+:::
+
+[I drew the tests from Google's guides
+["Processing environments"](https://developers.google.com/earth-engine/guides/processing_environments)
+and ["Debugging"](https://developers.google.com/earth-engine/guides/debugging),
+and I chose the cases.]{.source}
+
+::: {.content-visible unless-format="revealjs"}
+
+**Other services.** Earth Engine is one of several places that hold satellite
+archives next to computers.
+
+- Microsoft's Planetary Computer serves its data through a public catalog and an
+  API, read from Python or R.
+- The Copernicus Data Space Ecosystem gives free access to the Sentinel archive,
+  with quotas for each user. It runs openEO, an interface whose R client is the
+  CRAN package `openeo`.
+- Many archives publish a STAC catalog, a standard list of images with their
+  dates and addresses. In R, `rstac` searches such a catalog and `terra` reads
+  the images it points to.
+
+:::
+
+## Datasets get new versions {#replaced}
+
+::: {.slide-text}
+
+The makers of a dataset release new versions, and Google gives each one its own
+ID. The same script can then give a different number.
+
+- Hansen's forest map gets a new version every year. The current one runs to
+  2025.
+- The surface-water map went from version 1.0, which ran to 2015, to version
+  1.4, which runs to 2021.
+- OpenET went from version 2.0 to 2.1. For one Las Vegas golf course in July
+  2023, they give 151.8 mm and 152.6 mm.
+- So keep the table, the dataset ID and the date of your run.
+
+:::
+
+[I read the versions on the catalog pages on 1 December 2026. I measured the two
+OpenET numbers in my account.]{.source}
+
+::: {.content-visible unless-format="revealjs"}
+
+**How the catalog marks an old version.** The old version's page adds
+"[deprecated]" to its title and names the new ID.
+
+![](figures/27-satellite-gee/c_deprecated.png){width="100%" fig-align="center"}
+
+**The OpenET collections.** Three IDs point to OpenET's monthly ensemble.
+
+- `OpenET/ENSEMBLE/CONUS/GRIDMET/MONTHLY/v2_0` is the old address. Its page is
+  marked deprecated and names its successor.
+- `projects/openet/assets/ensemble/conus/gridmet/monthly/v2_0` holds the same
+  data at OpenET's own address.
+- `projects/openet/assets/ensemble/conus/gridmet/monthly/v2_1` is the
+  reprocessed collection our script uses. OpenET calls it "a reprocessed and
+  updated version" with "noticeable differences".
+
+The 151.8 mm and 152.6 mm come from my first test run, on Wynn's outline before
+cleaning. Keep the table that a script returns, with the ID and the date of the
+run, so you can repeat the analysis on the same numbers.
+
+:::
+
+## Two ways to run a script {#limits}
+
+::: {.slide-text}
+
+Run and wait to check a step. Export to keep a file or for jobs over five
+minutes.
+
+:::
+
+::::: {.columns}
+
+:::: {.column width="49%"}
+
+::: {.slide-text}
+
+**Run and wait**
+
+- Press Run. The result appears in the Console and on the map.
+- Google stops the run after about five minutes.
+- Example: our script printed "Images 84" in about 3 seconds.
+
+:::
+
+::::
+
+:::: {.column width="49%"}
+
+::: {.slide-text}
+
+**Export**
+
+- The script calls `Export.table.toDrive()`. You start it in Tasks.
+- The task runs for up to ten days, then writes a file to Google Drive.
+- Example: all 3,276 rows of our table, saved as a CSV file for R.
+
+:::
+
+::::
+
+:::::
+
+[A run that waits more than five minutes stops with the error "Computation timed
+out". The page shows the example from [Google's debugging
+guide](https://developers.google.com/earth-engine/guides/debugging).]{.source}
+
+::: {.content-visible unless-format="revealjs"}
+
+![](figures/27-satellite-gee/c_timeout.png){width="80%" fig-align="center"}
+
+The script in Google's debugging guide counts the 100 m cells over the whole
+Earth. It runs too long and stops with this error.
+
+Only Google decides which datasets the catalog holds and who may use Earth
+Engine. Exports can also go to Google Cloud Storage or to your own assets.
+
+Free accounts also get a monthly allowance of computing time, as Google states on
+its access pages. Past the allowance, work continues more slowly.
+
+**Documented limits and their errors.** Google's
+[debugging guide](https://developers.google.com/earth-engine/guides/debugging)
+and [best practices](https://developers.google.com/earth-engine/guides/best_practices)
+name the errors you meet most often, each with a fix.
+
+- *Computation timed out.* An interactive request waited about five minutes.
+  Raising `maxPixels` does not help. Run the job as an export task instead.
+- *User memory limit exceeded.* The inputs for one output tile did not fit in
+  memory. Reduce the collection first, for example with `mean()`, or raise
+  `tileScale` (up to 16).
+- *Too many concurrent aggregations.* This usually comes from `reduceRegion()`
+  inside `map()`. Export a feature collection instead.
+- *Collection query aborted after accumulating over 5000 elements.* `print()`
+  shows at most 5,000 elements. Use `filter()` or `limit()` before printing.
+- *Too many pixels.* `reduceRegion()` stops at 10 million pixels by default.
+  Set `maxPixels`, `bestEffort` or a coarser `scale`.
+
+:::
+
+# 3 · Uses in economics {#part-uses}
+
+## What 443 Earth Engine papers studied {#reviews}
+
+::::: {.columns}
+
+:::: {.column width="48%"}
+
+::: {.slide-text}
+
+Most papers that use Earth Engine study plants, crops or water. The authors of
+these reviews made no group for economics.
+
+- [Amani et al. (IEEE Journal of Selected Topics in Applied Earth Observations
+  and Remote Sensing, 2020)](https://doi.org/10.1109/JSTARS.2020.3021052) sorted
+  443 papers into ten groups. Vegetation had 90 papers, agriculture 77 and
+  hydrology (water) 68.
+- [Kumar & Mutanga (Remote Sensing, 2018)](https://doi.org/10.3390/rs10101509)
+  found Landsat in 53% of 300 papers. MODIS, a NASA sensor that images the whole
+  Earth every day, was in 27%.
+
+:::
+
+::::
+
+:::: {.column width="50%"}
+
+![](figures/27-satellite-gee/f03_uses.png){width="100%" fig-align="center"}
+
+[Amani et al. counted papers from 2010 to May 2020 by topic. I redrew their
+Figure 8.]{.source}
+
+::::
+
+:::::
+
+[[Donaldson & Storeygard (Journal of Economic Perspectives,
+2016)](https://doi.org/10.1257/jep.30.4.171) review satellite data in economics.
+They name Earth Engine once (page 177), as one of three reasons economists took
+up satellite data.]{.source}
+
+::: {.content-visible unless-format="revealjs"}
+
+Amani et al. read 450 articles from 150 journals and dropped seven reviews. They
+put each paper in one group only. Kumar & Mutanga read 300 papers from 2010 to
+mid-2017 and counted the images each used: Landsat 159, MODIS 80, Sentinel 19.
+A later count of 2,800 documents, up to 2022, found Landsat in 46% and Sentinel
+in 33% ([Velastegui-Montoya et al., Remote Sensing,
+2023](https://doi.org/10.3390/rs15143675)). Donaldson & Storeygard list Earth
+Engine as one of three reasons economists have learned to use satellite data.
+
+:::
+
+## Averaging a dataset over zip codes or plots {#averaging}
+
+::::: {.columns}
+
+:::: {.column width="58%"}
+
+::: {.slide-text}
+
+Economists most often use Earth Engine to average or count a catalog dataset.
+They do this over zip codes (US postal areas), farm plots or grid cells.
+
+- [Araujo, Costa & Garg (Journal of the Association of Environmental and
+  Resource Economists, 2024)](https://doi.org/10.1086/731080) studied fires in
+  the Amazon. They counted NASA's fire detections by cell and week.
+- [Grupp, Mishra, Reynaert & van Benthem (Review of Economic Studies,
+  2026)](https://doi.org/10.1093/restud/rdag080) studied protected areas in the
+  EU. They averaged Landsat NDVI over 300 m grid cells.
+- Our golf example averages OpenET over each course.
+
+:::
+
+::::
+
+:::: {.column width="40%"}
+
+::: {.content-visible when-format="revealjs"}
+<iframe src="figures/27-satellite-gee/wynn.html" title="Wynn Golf Course: OpenET and the aerial photo" width="100%" height="390" style="border: 1px solid #bbbbbb;"></iframe>
+:::
+
+::: {.content-visible unless-format="revealjs"}
+![](figures/27-satellite-gee/f10_wynn.png){width="100%" fig-align="center"}
+:::
+
+[Wynn Golf Course in OpenET's 30 m cells, July 2024 (mean 145.4 mm), and in
+USDA's aerial photo of June 2022. The buttons switch layers, show the outline
+and zoom. [Open in
+its own tab](figures/27-satellite-gee/wynn.html).]{.source}
+
+::::
+
+:::::
+
+::: {.content-visible unless-format="revealjs"}
+
+I sorted the economics papers by what each says it did in Earth Engine.
+Araujo, Costa & Garg write that the NASA fire data were "Accessed through
+Gorelick et al. (2017)", the Earth Engine paper. Grupp et al. write that they
+used Earth Engine "to transform Landsat surface reflectance imagery to NDVI". NDVI is a greenness index computed from the red and near-infrared bands.
+
+:::
+
+## Wetlands and flood damage {#taylor}
+
+::: {.slide-text}
+
+Taylor & Druckenmiller used Earth Engine to measure wetland area in every US zip
+code. Zip codes that lost wetlands had more flood damage.
+
+:::
+
+::::: {.columns}
+
+:::: {.column width="46%"}
+
+::: {.dashes}
+
+- **Question:** [Taylor & Druckenmiller (American Economic Review,
+  2022)](https://doi.org/10.1257/aer.20210497) asked how much flood damage US
+  wetlands prevent.
+- **Method:** They compared changes in flood claims with changes in wetland
+  area.
+- **Data:** The NLCD land-cover map, with 30 m pixels, 2001 to 2016. Claims paid
+  by US federal flood insurance.
+- **Result:** Each hectare of wetland lost cost about $1,840 a year in claims.
+
+:::
+
+::::
+
+:::: {.column width="52%"}
+
+![](figures/27-satellite-gee/p_taylor_fig1a.png){width="100%" fig-align="center"}
+
+[Figure 1, panel A, "Wetlands in the United States", from Taylor & Druckenmiller
+(American Economic Review, 2022), [working-paper
+version](https://media.rff.org/documents/3285/Update_WP_21-26.pdf). Blue shows
+the share of land in wetlands, from 5% to 100%. Green marks gains and red marks
+losses.]{.source}
+
+::::
+
+:::::
+
+::: {.content-visible unless-format="revealjs"}
+
+The online appendix says: "We use Google Earth Engine to access the NLCD". They
+counted the woody and emergent herbaceous wetland classes in 2001, 2006, 2011 and
+2016, and averaged claims to the National Flood Insurance Program (the federal
+flood insurance) over five-year windows around each year. The long-difference
+regressions cover 25,734 zip codes. In developed areas, a lost hectare cost
+$8,294 a year. The map on the slide shows each area's wetland share, with gains
+in green and losses in red.
+
+:::
+
+## Building a new map in Earth Engine {#new-maps}
+
+::: {.slide-text}
+
+Some economists build their own map in Earth Engine.
+
+- A composite merges images of the same ground from many dates into one
+  cloud-free image.
+- A classifier learns from points labelled by hand and labels every other
+  pixel.
+- [Khachiyan et al. (American Economic Review: Insights,
+  2022)](https://doi.org/10.1257/aeri.20210422) built yearly Landsat composites
+  in Earth Engine. They predicted income from these composites outside Earth
+  Engine.
+- [Bluhm, Lessmann & Schaudt (American Economic Journal: Applied Economics,
+  2026)](https://doi.org/10.1257/app.20230301) asked whether a city grows after
+  it becomes a regional capital. They mapped buildings
+  from Landsat, 1987 to 2018.
+
+:::
+
+::: {.content-visible unless-format="revealjs"}
+
+A neural network is a flexible prediction model. Khachiyan et al. write: "Using
+Google Earth Engine ... we construct annual composites of surface reflectance".
+Bluhm, Lessmann & Schaudt built their measure from the whole Landsat 5 and 7
+archive; their data appendix lists the composites as "Processed using Google
+Earth Engine".
+
+:::
+
+## Flood-tolerant rice in Bangladesh {#michler}
+
+::: {.slide-text}
+
+Michler et al. mapped rice in Bangladesh each year with a classifier in Earth
+Engine.
+
+:::
+
+::::: {.columns}
+
+:::: {.column width="48%"}
+
+::: {.dashes}
+
+- **Question:** [Michler et al. (Journal of Development Economics,
+  2026)](https://doi.org/10.1016/j.jdeveco.2025.103648) asked whether
+  flood-tolerant rice reduced flood losses.
+- **Method:** The classifier was a random forest (decision trees that vote).
+  They compared rice greenness in floods before and after the new seed's
+  release.
+- **Data:** MODIS images for the rice map, 2002 to 2021. Sentinel-1 radar for
+  the flood maps.
+- **Result:** In 15% of their 7,520 regressions, the new rice did measurably
+  better in floods. All were moderate floods.
+
+:::
+
+::::
+
+:::: {.column width="50%"}
+
+![](figures/27-satellite-gee/p_michler_fig3a.png){width="100%" fig-align="center"}
+
+[Figure 3, panel A, Michler et al., [working-paper
+version](https://arxiv.org/abs/2409.02201v2). The authors labelled these points
+by hand as rice or no rice, in three districts. The left panel enlarges one
+district.]{.source}
+
+::::
+
+:::::
+
+::: {.content-visible unless-format="revealjs"}
+
+The figure's full title is "Construction of Rice Area Maps and Workflow for
+Flood Maps". The authors labelled 450 points a year by hand on Google Earth
+images, in three districts. Their appendix says: "We apply the following process
+in Google Earth Engine", and names Earth Engine's random forest. The forest had
+1,000 trees and read MODIS reflectance and EVI at 250 m. EVI is a greenness
+index like NDVI, used here in place of yield, which no survey measures every
+year. The flood maps came from a separate model trained on Sentinel-1 radar. The
+working paper's abstract states only that they "find evidence of STRV
+effectiveness". The results do not hold at the smaller upazila level.
+
+:::
+
+## Maps others built in Earth Engine {#built-maps}
+
+::: {.slide-text}
+
+Many economists use maps that other researchers built in Earth Engine, such as
+Hansen's map of forest loss and Brazil's MapBiomas.
+
+:::
+
+![](figures/27-satellite-gee/c_previews_built.png){width="100%" fig-align="center"}
+
+[From left: Hansen's forest loss, Pekel's surface water, Dynamic World's land
+cover and OpenET's monthly water loss. Dynamic World maps land cover from each
+new image. I captured these catalog previews on 1 December 2026.]{.source}
+
+::: {.slide-text}
+
+- [Balboni, Burgess & Olken (Review of Economic Studies,
+  2025)](https://doi.org/10.1093/restud/rdaf088) studied fires in tropical
+  forests. They combined fire data with Hansen's map of forest lost each year.
+- [Araujo, Costa & Sant'Anna (Review of Economic Studies,
+  2026)](https://doi.org/10.1093/restud/rdaf031) used MapBiomas, Brazil's yearly
+  land-use map. Their data cover 5.7 billion MapBiomas cells.
+
+:::
+
+::: {.content-visible unless-format="revealjs"}
+
+**The full list of economics papers.** Each paper below says in its text, its
+appendix or its working paper that it used Earth Engine.
+
+- [Taylor & Druckenmiller (American Economic Review, 2022)](https://doi.org/10.1257/aer.20210497).
+  Wetland area by zip code from the NLCD.
+- [Araujo, Costa & Garg (Journal of the Association of Environmental and
+  Resource Economists, 2024)](https://doi.org/10.1086/731080). NASA fire
+  detections by cell and week.
+- [Grupp, Mishra, Reynaert & van Benthem (Review of Economic Studies,
+  2026)](https://doi.org/10.1093/restud/rdag080). Landsat NDVI over the EU.
+- [Chakravorty, Dar & Emerick (American Economic Journal: Applied Economics,
+  2023)](https://doi.org/10.1257/app.20210011). Landsat NDVI on rice plots, in
+  one appendix figure: "8 day composites from Landsat available on the Google
+  Earth Engine database".
+- [Khachiyan et al. (American Economic Review: Insights,
+  2022)](https://doi.org/10.1257/aeri.20210422). Yearly Landsat composites.
+- [Bluhm, Lessmann & Schaudt (American Economic Journal: Applied Economics,
+  2026)](https://doi.org/10.1257/app.20230301). A built-up index from Landsat.
+- [Michler et al. (Journal of Development Economics,
+  2026)](https://doi.org/10.1016/j.jdeveco.2025.103648). A rice map from a
+  random forest trained in Earth Engine.
+- [Burke & Lobell (PNAS, 2017)](https://doi.org/10.1073/pnas.1616919114) and
+  [Lobell et al. (American Journal of Agricultural Economics,
+  2020)](https://doi.org/10.1093/ajae/aaz051). Satellite images for crop yields,
+  pulled through Earth Engine.
+
+**Papers that use maps built in Earth Engine.** The economics papers below cite
+the finished maps and do not say they used Earth Engine themselves.
+
+- Hansen's forest change: [Balboni, Burgess & Olken (Review of Economic Studies,
+  2025)](https://doi.org/10.1093/restud/rdaf088) and [Hsiao (Econometrica,
+  2026)](https://doi.org/10.3982/ECTA20608).
+- MapBiomas: [Araujo, Costa & Sant'Anna (Review of Economic Studies,
+  2026)](https://doi.org/10.1093/restud/rdaf031) and [Dias, Rocha & Soares
+  (Review of Economic Studies, 2023)](https://doi.org/10.1093/restud/rdad011).
+
+**The papers that built the maps.** Each says it ran in Earth Engine.
+
+- Forest change: [Hansen et al. (Science, 2013)](https://doi.org/10.1126/science.1244693).
+- Surface water: [Pekel et al. (Nature, 2016)](https://doi.org/10.1038/nature20584),
+  "The expert system was run in Google's Earth Engine".
+- MapBiomas: [Souza et al. (Remote Sensing, 2020)](https://doi.org/10.3390/rs12172735).
+- Dynamic World, a 10 m land-cover map: [Brown et al. (Scientific Data,
+  2022)](https://doi.org/10.1038/s41597-022-01307-4).
+- OpenET: [Melton et al. (Journal of the American Water Resources Association,
+  2022)](https://doi.org/10.1111/1752-1688.12956).
+- Floods: [Tellman et al. (Nature, 2021)](https://doi.org/10.1038/s41586-021-03695-w).
+
+:::
+
+# 4 · Finding public datasets {#part-catalog}
+
+## The public data catalog {#catalog}
+
+::: {.slide-text}
+
+Google's data catalog is a public website. Anyone can search it without an
+account.
+
+:::
+
+![](figures/27-satellite-gee/c_catalog_home.png){width="82%" fig-align="center"}
+
+[The address is developers.google.com/earth-engine/datasets. On 30 November 2026
+I counted 1,190 datasets. Google marked 275 of them deprecated. I captured the
+page on 1 December 2026.]{.source}
+
+::: {.content-visible unless-format="revealjs"}
+
+The home page groups datasets as Climate and Weather, Imagery and Geophysical.
+It also has a list of tags and a Search box at the top. Of the 1,190 datasets,
+899 are current, 275 deprecated and 16 in testing. I counted them from Google's
+machine-readable list of the catalog (its STAC catalog), which anyone can read.
+
+:::
+
+## Reading a dataset page {#dataset-page}
+
+::: {.slide-text}
+
+OpenET's page in the catalog lists five things we need before we write any code.
+
+:::
+
+::::: {.columns}
+
+:::: {.column width="38%"}
+
+::: {.slide-text}
+
+1. The ID to paste into a script
+2. The dates it covers, with one image each month
+3. The pixel size, 30 m
+4. The band `et_ensemble_mad`, evapotranspiration in mm
+5. The licence, CC BY 4.0, which lets anyone use the data with credit
+
+:::
+
+::::
+
+:::: {.column width="60%"}
+
+![](figures/27-satellite-gee/c_openet_page.png){width="100%" fig-align="center"}
+
+[I captured OpenET's monthly page on 1 December 2026.]{.source}
+
+::::
+
+:::::
+
+[The page starts in October 2015, but the dataset also holds images from 1999.
+Count the images your script gets. Our script asked for 2019 to 2025 and printed
+84 images.]{.source}
+
+::: {.content-visible unless-format="revealjs"}
+
+The band `et_ensemble_mad` is the middle of the estimates from OpenET's six
+models, after it drops the models that disagree most. The page also lists the
+lowest and highest of the estimates as separate bands.
+
+:::
+
+## Datasets economists use {#datasets}
+
+::: {.slide-text}
+
+Economists often use these six datasets from the catalog.
+
+:::
+
+| Dataset (what it measures) | Pixel size, first year |
+|:--|:--|
+| CHIRPS (daily rainfall) | 5.6 km, 1981 |
+| ERA5-Land (monthly temperature, rain) | 11 km, 1950 |
+| MODIS greenness (every 16 days) | 250 m, 2000 |
+| Hansen forest change (year of loss) | 30 m, 2000 |
+| Cropland Data Layer (US crops) | 30 m, 1997 |
+| GHSL (population) | 100 m, 1975 |
+
+[The catalog also holds US county boundaries (TIGER, from the US Census Bureau).
+It holds district boundaries for the world too (geoBoundaries).]{.source}
+
+::: {.content-visible unless-format="revealjs"}
+
+Previews of three of them, from their catalog pages:
+
+![](figures/27-satellite-gee/c_previews_econ.png){width="80%" fig-align="center"}
+
+The table below gives each dataset's ID, read from its page on 30 November 2026.
+Hansen's pixel is 27.83 m, written 30 m on the slide.
+
+| Dataset | ID | Pixel | First | Unit | Terms |
+|:--|:--|:--|:--|:--|:--|
+| Night lights, monthly | `NOAA/VIIRS/DNB/MONTHLY_V1/VCMSLCFG` | 463.83 m | 2014-01 | nanoWatts/sr/cm² | public domain |
+| CHIRPS daily rainfall | `UCSB-CHG/CHIRPS/DAILY` | 5,566 m | 1981-01-01 | mm/day | public domain |
+| ERA5-Land monthly | `ECMWF/ERA5_LAND/MONTHLY_AGGR` | 11,132 m | 1950-02 | K, m | Copernicus licence |
+| gridMET daily weather | `IDAHO_EPSCOR/GRIDMET` | 4,638 m | 1979-01-01 | mm, K | public domain |
+| PRISM daily | `OREGONSTATE/PRISM/ANd` | 4,638 m | 1981-01-01 | mm, °C | attribute PRISM |
+| MODIS vegetation, 250 m | `MODIS/061/MOD13Q1` | 250 m | 2000-02-18 | index, scale 0.0001 | no restrictions |
+| Hansen forest change | `UMD/hansen/global_forest_change_2025_v1_13` | 27.83 m | 2000 | year of loss | CC BY 4.0 |
+| Dynamic World | `GOOGLE/DYNAMICWORLD/V1` | 10 m | 2015-06-27 | class, probability | CC BY 4.0 |
+| JRC surface water | `JRC/GSW1_4/GlobalSurfaceWater` | 30 m | 1984-03-16 | % of time water | credit EC JRC/Google |
+| Cropland Data Layer | `USDA/NASS/CDL` | 30 m | 1997 | crop code | public domain |
+| GHSL population | `JRC/GHSL/P2023A/GHS_POP` | 100 m | 1975 | people per cell | credit the source |
+| US counties | `TIGER/2018/Counties` | shapes | 2018 | | cite the Census Bureau |
+| World districts | `WM/geoLab/geoBoundaries/600/ADM2` | shapes | 2023 | | CC BY 4.0 |
+
+:::
+
+## Exercise 1 {#exercise-1}
+
+::: {.panel-tabset}
+
+### Exercise
+
+We read a dataset's pixel size, dates, unit and terms on its catalog page.
+
+3 minutes, in your browser.
+
+1. Open developers.google.com/earth-engine/datasets.
+2. Type "VIIRS monthly" in the Search box. VIIRS records night lights. Open one
+   of the first two results.
+3. Note the first month, under Dataset Availability.
+4. In the Bands tab, note the pixel size and the unit of `avg_rad` (average
+   brightness).
+5. In the Terms of Use tab, note what you may do.
+6. One acre is 4,047 m². Our median course covers 173 acres. How many pixels
+   cover it?
+
+```{r}
+#| label: exercise-1
+#| exercise: true
+#| script: "Exercise 1 (3 minutes)"
+#| include: false
+#| eval: false
+# Exercise 1 (3 minutes). The monthly night-lights dataset in the Earth Engine catalog.
+# We read a dataset's pixel size, dates, unit and terms on its catalog page, before we write
+# any code. In your browser, with no account.
+# 1. Open developers.google.com/earth-engine/datasets.
+# 2. Type "VIIRS monthly" in the Search box at the top and press Enter. VIIRS is the satellite
+#    sensor that records lights at night. Open one of the first two results.
+# 3. Write down the first month, under Dataset Availability.
+# 4. In the Bands tab, write down the pixel size and the unit of avg_rad, the band of average
+#    brightness.
+# 5. In the Terms of Use tab, write down what you may do with the data.
+# 6. One acre is about 4,047 square metres. Our median golf course covers 173 acres. How many of
+#    these pixels cover it?
+# Two answers to compare with the room: the first month you found, and the pixels per golf course.
+```
+
+[Two answers to compare with the room: the first month you found, and the pixels
+per golf course.]{.source}
+
+### Solution
+
+![](figures/27-satellite-gee/c_viirs.png){width="65%" fig-align="center"}
+
+::: {.slide-text}
+
+- `VCMCFG` starts in April 2012. `VCMSLCFG`, corrected for stray light, starts in
+  January 2014.
+- Both have 463.83 m pixels. `avg_rad` is radiance (brightness seen from above),
+  in nanoWatts/sr/cm².
+- One pixel is about 53 acres. A 173-acre course covers about 3 pixels.
+- Night lights cannot see inside a golf course. OpenET's 30 m cells give 778 per
+  course.
+
+:::
+
+[The Terms of Use say the data "carry no restrictions on their subsequent
+use".]{.source}
+
+:::
+
+::: {.notes}
+Exercise 1 runs from minute 26.5 to 29.5.
+:::
+
+::: {.content-visible unless-format="revealjs"}
+
+The two IDs are `NOAA/VIIRS/DNB/MONTHLY_V1/VCMCFG` and
+`NOAA/VIIRS/DNB/MONTHLY_V1/VCMSLCFG`. Both come from the Earth Observation Group
+at the Colorado School of Mines. The arithmetic: 463.83² = 215,138 m², and
+215,138 / 4,047 = 53.2 acres, so 173 acres hold 3.3 pixels. One OpenET cell is
+900 m², so 173 acres hold 173 × 4,047 / 900 = 778 cells. Night lights cannot see
+inside a golf course. The terms say the data are "not subject to copyright and
+carry no restrictions on their subsequent use".
+
+:::
+
+## Publisher and community catalogs {#community}
+
+::: {.slide-text}
+
+Two more catalogs hold public data for Earth Engine, beside Google's own.
+
+- Makers such as OpenET, Inc. keep their own datasets up to date in the
+  publisher catalog.
+- Volunteers list 4,401 more datasets in the community catalog, at
+  gee-community-catalog.org. Look there before you upload your own data.
+- Google does not check the community datasets. Read each one's licence.
+
+:::
+
+![](figures/27-satellite-gee/c_community_half.png){.nostretch width="46%" fig-align="center"}
+
+[I read the community catalog's own counts on 1 December 2026. Earth Engine calls
+each stored dataset an asset.]{.source}
+
+::: {.content-visible unless-format="revealjs"}
+
+Google's [publisher page](https://developers.google.com/earth-engine/datasets/publisher)
+lists the publisher catalogs and their dataset counts. A publisher must offer
+openly licensed data and commit to keep it up. The community catalog's datasets
+sit under the address `projects/sat-io/open-datasets/`, and each page states its
+own licence.
+
+:::
+
+# 5 · An application to golf in Las Vegas {#part-golf}
+
+## The Las Vegas golf water budget {#budget}
+
+::::: {.columns}
+
+:::: {.column width="56%"}
+
+::: {.slide-text}
+
+In January 2024, Southern Nevada's water agencies [cut golf
+budgets](https://www.lvvwd.com/conservation/measures/) from 6.3 to 4.0 acre-feet
+per irrigated acre a year. Did the courses lose less water after
+the cut?
+
+- A budget is the water a course may use in a year. Irrigated acres are acres of
+  watered grass.
+- An acre-foot is water one foot deep over one acre. So 4.0 acre-feet per acre
+  is 1,219 mm a year.
+- Lake Mead supplies Las Vegas. Outdoor water is "only used once, and not
+  returned to Lake Mead" (Southern Nevada Water Authority).
+
+:::
+
+[This question passes the three tests for Earth Engine. We need 84 OpenET images
+(about 96 GB) and get back a 206 KB table.]{.source}
+
+::::
+
+:::: {.column width="42%"}
+
+::: {.content-visible when-format="revealjs"}
+<iframe src="figures/27-satellite-gee/valley.html" title="Las Vegas golf courses: OpenET in July 2024" width="100%" height="440" style="border: 1px solid #bbbbbb;"></iframe>
+:::
+
+::: {.content-visible unless-format="revealjs"}
+![](figures/27-satellite-gee/f04_valley.png){width="100%" fig-align="center"}
+:::
+
+[Water lost in July 2024, the peak month. Outlines shows the 39 courses in red.
+Zoom with the buttons or the wheel. Hover over a course for its name. [Open in its own
+tab](figures/27-satellite-gee/valley.html).]{.source}
+
+::::
+
+:::::
+
+::: {.notes}
+Use above the budget pays 2, 5 and 9 times the top rate above 100, 120 and 140
+percent of budget. Golf courses use 5 percent of Southern Nevada's water.
+:::
+
+::: {.content-visible unless-format="revealjs"}
+
+**Which courses the budget binds.** The water district's page lists two rules.
+Since 2 November 2021, new golf courses may not use Colorado River water, and
+that rule "does not impact existing golf courses". Existing courses have been on
+water budgets since 2003, and the January 2023 decision cut those budgets to 4.0
+acre-feet per irrigated acre from 2024. Chapter 10 of its [Service
+Rules](https://www.lvvwd.com/assets/pdf/service-rules-chapter10.pdf) puts every
+course "using District-supplied water" on a budget, counting potable, raw, reuse
+and non-potable water. Water a course pumps from its own wells is not District
+water. By address, 27 of our 39 courses lie in the district's area, 9 in
+Henderson (which set the same 4.0 budget from January 2024), 2 in North Las
+Vegas and 1 on Nellis Air Force Base. The year-by-year pattern is the same for
+the district's courses alone.
+
+**Which agency sets each course's budget.** The Las Vegas Valley Water District
+(LVVWD, the city's main water utility) approved the cut in January 2023, in
+force from 2024 ([LVVWD](https://www.lvvwd.com/conservation/measures/)). Its rule
+binds its own customers. Henderson, North Las Vegas and Nellis Air Force Base
+have their own water utilities. The Southern Nevada Water Authority (SNWA, the
+regional water agency) says LVVWD "and other local jurisdictions adopted rule and
+code changes" that took effect in January 2024. Water above the budget pays 2, 5
+and 9 times the top rate, above 100, 120 and 140 percent of the budget.
+
+**Why water that evaporates.** Water used indoors returns to Lake Mead through
+the sewers, and Nevada earns credit for it. Water on a lawn or a golf course
+evaporates or enters the plants
+([SNWA](https://www.snwa.com/water-resources/conservation-initiatives/index.html)).
+Golf courses use 5 percent of the area's water. LVVWD says an average course
+"consumes about 725 acre-feet of water each year".
+
+**Units.** One acre-foot is 1,233 m³. One acre-foot per acre is a depth of
+304.8 mm, so 4.0 acre-feet per acre is 1,219 mm and 6.3 is 1,920 mm a year.
+
+:::
+
+## Step 1. Find the OpenET dataset {#step-1}
+
+::: {.slide-text}
+
+In the Code Editor's search bar, type "OpenET monthly" and open the first result.
+OpenET's page gives the pixel size, the unit and the ID.
+
+:::
+
+![](figures/27-satellite-gee/s1_search.png){width="100%" fig-align="center"}
+
+[I captured the Code Editor in my account on 1 December 2026. The ID is
+projects/openet/assets/ensemble/conus/gridmet/monthly/v2_1.]{.source}
+
+## Step 2. Upload the course outlines {#step-2}
+
+::: {.slide-text}
+
+I uploaded the 39 course outlines to Earth Engine as a table anyone can read. Box
+1 shows its ID.
+
+- You can upload your own outlines as a shapefile or a CSV file (box 2).
+
+:::
+
+![](figures/27-satellite-gee/s2_outlines.png){width="100%" fig-align="center"}
+
+[The outlines come from OpenStreetMap. A shapefile is a common file format for
+points, lines and polygons.]{.source}
+
+::: {.content-visible unless-format="revealjs"}
+
+**How the outlines were made.** I pulled every golf course that OpenStreetMap
+maps in the Las Vegas valley on 1 December 2026: 52 elements. `tools/clean_courses.R`
+made one outline per club and kept 39 courses, 7,474 acres in all. Spanish
+Trail's site and its three nines became one outline. Angel Park joins its two
+courses and an unnamed piece of 157 acres, which may belong to TPC Las Vegas
+instead. Seven elements were dropped: a driving range, two duplicates, two
+clubhouse parcels and two small unnamed pieces. `data_clean/cleaning_log.csv`
+gives the decision for each element. Badlands Golf Club closed in 2016 and keeps
+`status = "closed"`.
+
+**Sharing a table.** Google's [table upload
+guide](https://developers.google.com/earth-engine/guides/table_upload) accepts a
+zipped shapefile or a CSV with a geometry column. An uploaded table starts
+private. In the Assets tab, Share and then "Anyone can read" makes it public, as
+I did for `projects/landsat-et-extraction/assets/lv_golf_courses`.
+
+:::
+
+## Step 3. Filter OpenET to the courses {#step-3}
+
+::: {.slide-text}
+
+The script keeps OpenET's monthly images over the 39 course outlines from 2019
+to 2025. That is 84 images, one a month for seven years.
+
+:::
+
+```{.js filename="Earth Engine Code Editor (JavaScript), in my account. File: code/1_golf_et.js, lines 4 to 12."}
+// The 39 course outlines, a table anyone can read
+var courses = ee.FeatureCollection('projects/landsat-et-extraction/assets/lv_golf_courses');
+
+// OpenET monthly evapotranspiration: keep seven years, the images over the courses, one band
+var et = ee.ImageCollection('projects/openet/assets/ensemble/conus/gridmet/monthly/v2_1')
+  .filterDate('2019-01-01', '2026-01-01')
+  .filterBounds(courses)
+  .select('et_ensemble_mad');                      // mm of water in the month
+print('Images', et.size());                        // 84, one per month
+```
+
+::: {.slide-text}
+
+- Earth Engine calls a table of outlines a FeatureCollection. It calls a stack
+  of images an ImageCollection.
+- `select()` keeps one band from each image, the water lost in mm.
+
+:::
+
+[In JavaScript, `var x = ...` does what `x <- ...` does in R. `//` starts a
+comment. `filterDate` keeps the images between two dates and leaves out the end
+date. `filterBounds` keeps the images over the outlines.]{.source}
+
+## Step 3, continued. Average inside each outline {#step-3b}
+
+::: {.slide-text}
+
+For each of the 84 months, the script averages the 30 m cells inside each
+outline. The result is a table with one row for each course and month.
+
+:::
+
+```{.js filename="Earth Engine Code Editor, code/1_golf_et.js, lines 21 to 39."}
+// For each month, the mean of the 30 m cells inside each outline
+var table = et.map(function(image) {
+  return image.reduceRegions({
+    collection: courses,
+    reducer: ee.Reducer.mean().setOutputs(['et_mm']),
+    scale: 30
+  }).map(function(course) {
+    return course.set('month', image.date().format('YYYY-MM'));
+  });
+}).flatten();
+print('First rows', table.limit(3));
+
+// Write the table to Google Drive: start the task in the Tasks tab
+Export.table.toDrive({
+  collection: table,
+  description: 'golf_et_monthly',
+  fileFormat: 'CSV',
+  selectors: ['course_id', 'name', 'status', 'acres', 'month', 'et_mm']
+});
+```
+
+[`map()` repeats the steps for each month, like `lapply()` in R. A reducer turns
+the cells inside an outline into one number. This one takes their mean.
+`setOutputs()` names the mean `et_mm`. `set()` adds the month to each row.
+`flatten()` stacks the 84 monthly tables. Lines 14 to 19 draw July 2024 on the
+map. The full script on the session page shows them.]{.source}
+
+::: {.notes}
+Switch to the Code Editor tab and press Run once. Point at "Images 84" and the
+first rows. Do not start the export: the table from prep ships in the zip.
+`scale: 30` asks for OpenET's own cells.
+:::
+
+::: {.content-visible unless-format="revealjs"}
+
+**The whole script.** This is `code/1_golf_et.js` as it ships in the zip, all 39
+lines. Lines 14 to 19 draw July 2024 and the outlines on the map.
+
+```{.js filename="code/1_golf_et.js"}
+// Evapotranspiration on Las Vegas golf courses, by course and month.
+// Runs in the Earth Engine Code Editor (code.earthengine.google.com): paste it and press Run.
+
+// The 39 course outlines, a table anyone can read
+var courses = ee.FeatureCollection('projects/landsat-et-extraction/assets/lv_golf_courses');
+
+// OpenET monthly evapotranspiration: keep seven years, the images over the courses, one band
+var et = ee.ImageCollection('projects/openet/assets/ensemble/conus/gridmet/monthly/v2_1')
+  .filterDate('2019-01-01', '2026-01-01')
+  .filterBounds(courses)
+  .select('et_ensemble_mad');                      // mm of water in the month
+print('Images', et.size());                        // 84, one per month
+
+// Draw July 2024 and the outlines on the map
+var july = et.filterDate('2024-07-01', '2024-08-01').first();
+var colours = {min: 0, max: 160, palette: ['f5efe0', 'c9d79b', '3f9f67', '0b5c5a']};
+Map.centerObject(courses, 11);
+Map.addLayer(july, colours, 'Water in July 2024 (mm)');
+Map.addLayer(courses.style({color: 'black', fillColor: '00000000'}), {}, 'Golf courses');
+
+// For each month, the mean of the 30 m cells inside each outline
+var table = et.map(function(image) {
+  return image.reduceRegions({
+    collection: courses,
+    reducer: ee.Reducer.mean().setOutputs(['et_mm']),
+    scale: 30
+  }).map(function(course) {
+    return course.set('month', image.date().format('YYYY-MM'));
+  });
+}).flatten();
+print('First rows', table.limit(3));
+
+// Write the table to Google Drive: start the task in the Tasks tab
+Export.table.toDrive({
+  collection: table,
+  description: 'golf_et_monthly',
+  fileFormat: 'CSV',
+  selectors: ['course_id', 'name', 'status', 'acres', 'month', 'et_mm']
+});
+```
+
+**The same script in Python.** Google's Python client runs the same steps from a
+terminal. `tools/golf_et.py`, in the course repository, downloaded the table and
+the July 2024 image in the zip. It needs the `earthengine-api` package and an
+Earth Engine account, so it is shown here and not run.
+
+```{python}
+#| label: golf-et-python
+#| eval: false
+#| purl: false
+#| filename: "tools/golf_et.py (Python, needs an Earth Engine account; not in the zip)"
+#| code: !expr readLines(file.path(session_dir, "data/27-satellite-gee/tools/golf_et.py"))
+```
+
+From R, the `rgee` package wraps the Python client ([Aybar et al., Journal of
+Open Source Software, 2020](https://doi.org/10.21105/joss.02272)).
+
+:::
+
+## Step 4. Press Run {#step-4}
+
+::: {.slide-text}
+
+Press Run above the script to send it to Google's computers. In my account the
+run took about 3 seconds.
+
+:::
+
+![](figures/27-satellite-gee/s4_run.png){width="100%" fig-align="center"}
+
+[The Console prints "Images 84". The map shows the water lost in July 2024, with
+the 39 outlines.]{.source}
+
+## Step 5. Read the Console {#step-5}
+
+::::: {.columns}
+
+:::: {.column width="50%"}
+
+::: {.slide-text}
+
+The Console shows what `print()` returned: the number of images and the first
+rows of the table.
+
+- The first row is Badlands Golf Club in January 2019. It lost 13.29 mm of
+  water.
+- Each row has the course's columns from Step 2, plus `month` and `et_mm`. Earth
+  Engine calls these columns properties.
+- `print()` shows only the first 3 rows. The full table has 3,276 rows (39
+  courses × 84 months).
+
+:::
+
+::::
+
+:::: {.column width="48%"}
+
+![](figures/27-satellite-gee/s5_console_half.png){height="440px" fig-align="center"}
+
+[The first row, opened in the Console.]{.source}
+
+::::
+
+:::::
+
+## Step 6. Click the map {#step-6}
+
+::: {.slide-text}
+
+Click the map, and the Inspector tab shows each layer's value at that point. The
+cell I clicked at Desert Pines Golf Club lost 148 mm of water in July 2024.
+
+:::
+
+![](figures/27-satellite-gee/s6_inspector.png){width="100%" fig-align="center"}
+
+[The Inspector shows one 30 m cell. The script averages all the cells inside each
+course outline.]{.source}
+
+## Step 7. Export the table {#step-7}
+
+::: {.slide-text}
+
+The script's export waits in the Tasks tab. Press both Run buttons, and Google
+writes the table to your Google Drive as a CSV.
+
+:::
+
+![](figures/27-satellite-gee/s7_export.png){width="100%" fig-align="center"}
+
+[I downloaded the same table on 1 December 2026 with the Python file on the next
+slide. It ships in the zip as `data/golf_et_monthly.csv`.]{.source}
+
+::: {.content-visible unless-format="revealjs"}
+
+I downloaded the table through Google's Python client (`tools/golf_et.py`, the
+same steps). The Code Editor printed the same first row. The table has 3,276 rows
+and the columns `course_id`, `name`, `status`, `acres`, `month` and `et_mm`.
+
+:::
+
+## The same steps from a script {#script-agent}
+
+::: {.slide-text}
+
+You can also send the same steps to Earth Engine from a Python file on your
+computer. An AI agent can write and run that file for you.
+
+:::
+
+```{.python filename="Python, in a terminal. Start of tools/golf_et.py (course repository, not the zip). Needs an Earth Engine account."}
+import ee
+ee.Initialize()                                   # your registered project
+courses = ee.FeatureCollection("projects/landsat-et-extraction/assets/lv_golf_courses")
+et = (ee.ImageCollection("projects/openet/assets/ensemble/conus/gridmet/monthly/v2_1")
+      .filterDate("2019-01-01", "2026-01-01")
+      .filterBounds(courses)
+      .select("et_ensemble_mad"))
+print("Images", et.size().getInfo())              # 84
+```
+
+::: {.slide-text}
+
+- I asked an AI agent to turn the Code Editor script into this file. The agent
+  ran it and got the same 3,276 rows.
+- From R, the rgee package calls the same functions.
+
+:::
+
+[The rest of the file averages OpenET inside each course outline and writes
+`data/golf_et_monthly.csv`. You keep the file in your project folder, next to
+your R code.]{.source}
+
+::: {.content-visible unless-format="revealjs"}
+
+The full file, `tools/golf_et.py`, is printed above, after Step 3, continued. It needs Google's
+Python library (`earthengine-api`) and a one-time sign-in from the terminal,
+`earthengine authenticate`. In R, the package rgee
+([Aybar et al., Journal of Open Source Software, 2020](https://doi.org/10.21105/joss.02272))
+calls Google's Python library through reticulate, so it needs Python as well.
+
+:::
+
+## The table in R {#table-r}
+
+::: {.slide-text}
+
+Each row is one course in one month. Earth Engine computed `et_mm`, the mm of
+water lost that month.
+
+- We sum each course's months into years and divide by 304.8 to get acre-feet
+  per acre.
+
+:::
+
+```{r}
+#| label: table-r
+#| script: "The table in R"
+#| filename: "R Console, in the 27-satellite-gee folder. Reads data/golf_et_monthly.csv."
+golf <- read.csv("data/golf_et_monthly.csv")
+head(golf, 3)
+golf$year <- substr(golf$month, 1, 4)
+yr <- aggregate(et_mm ~ name + status + year, data = golf, FUN = sum)
+yr$af_acre <- yr$et_mm / 304.8          # 304.8 mm of water = 1 acre-foot per acre
+open <- yr[yr$status == "open", ]
+round(tapply(open$af_acre, open$year, median), 2)
+```
+
+[The table has 3,276 rows, 39 courses × 84 months from January 2019 to December
+2025. The last line prints the median of the 38 open courses each year, in
+acre-feet per acre.]{.source}
+
+
+::: {.content-visible unless-format="revealjs"}
+
+**Checking the table on my laptop.** I recomputed July 2024 in R from one
+exported OpenET image (Practice task 6). All 39 courses matched Earth Engine
+within 0.05 mm of water.
+
+**How edge cells are weighted.** A course outline cuts through many 30 m cells.
+Earth Engine's mean weights each cell by the share of it that lies inside the
+outline. `exactextractr::exact_extract()` in R does the same, which is why the
+two agree within 0.05 mm (Practice task 6). The cells must line up, too. An
+export that asked only for `scale: 30`, with no cell layout, shifted the cells by half a
+cell and moved July means by up to 6.5 mm. Downloading the image on OpenET's own
+cells fixed it.
+
+:::
+
+## Water by month {#by-month}
+
+::: {.slide-text}
+
+Open courses lose a median of 16 mm of water in January and 104 mm in June.
+Badlands, closed since 2016, stays under 28 mm in every month.
+
+:::
+
+```{r}
+#| label: by-month-plot
+#| ref.label: by-month
+#| echo: false
+#| purl: false
+#| fig-width: 9
+#| fig-height: 5.0
+```
+
+[Each black point is the median over 38 courses and seven years. The page holds
+the code.]{.source}
+
+::: {.content-visible unless-format="revealjs"}
+
+We take the median water lost in each calendar month, over the open courses and
+the seven years. We do the same for Badlands.
+
+```{r}
+#| label: by-month
+#| script: "Water by month"
+#| filename: "R Console, in the 27-satellite-gee folder. Uses golf from 'The table in R'."
+#| fig-show: hide
+golf$mon <- as.integer(substr(golf$month, 6, 7))
+is_open <- golf$status == "open"
+m_open <- tapply(golf$et_mm[is_open], golf$mon[is_open], median)
+m_bad  <- tapply(golf$et_mm[!is_open], golf$mon[!is_open], median)
+plot(1:12, m_open, type = "b", pch = 19, ylim = c(0, 110),
+     xaxt = "n", xlab = "Month", ylab = "mm of water in the month")
+lines(1:12, m_bad, type = "b", pch = 1)
+axis(1, at = 1:12, labels = month.abb)
+legend("topleft", c("Open courses (median)", "Badlands, closed since 2016"),
+       pch = c(19, 1))
+```
+
+:::
+
+## Badlands before and after it closed {#badlands}
+
+::: {.slide-text}
+
+Badlands lost 2.1 acre-feet per acre a year while watered and 0.75 after it
+closed in 2016. The land around it did not change.
+
+:::
+
+```{r}
+#| label: badlands-plot
+#| ref.label: badlands
+#| echo: false
+#| purl: false
+#| fig-width: 9
+#| fig-height: 4.6
+```
+
+[OpenET each year from 2000 to 2025, summed over the 12 months. I read both
+series through Earth Engine with `tools/badlands_history.py`. The page holds the
+code.]{.source}
+
+::: {.content-visible unless-format="revealjs"}
+
+So the satellite measure sees a course stop watering. From 2000 to 2016 Badlands
+lost 1.85 to 2.28 acre-feet per acre a year. From 2018 to 2025 it lost 0.60 to
+0.81. The ring of land within 500 m lost 1.14 to 1.53 in every year. 2017 sits in
+between, at 1.43, the first year after the closure.
+
+```{r}
+#| label: badlands
+#| script: "Badlands before and after it closed"
+#| fig-show: hide
+#| filename: "R Console, in the 27-satellite-gee folder. Reads data/badlands_yearly.csv."
+bh <- read.csv("data/badlands_yearly.csv")
+bh$af <- bh$et_mm / 304.8                     # mm to acre-feet per acre
+crs <- bh[bh$zone == "course", ]; rng <- bh[bh$zone == "ring", ]
+par(mar = c(4.2, 4.6, 1, 8), las = 1, cex = 1.15)
+plot(crs$year, crs$af, type = "n", ylim = c(0, 2.6), bty = "l",
+     xlab = "Year", ylab = "Acre-feet per acre")
+rect(2016.5, -1, 2030, 3, col = "grey93", border = NA)  # after the course closed in 2016
+lines(rng$year, rng$af, type = "b", pch = 21, bg = "white", col = "grey35", lwd = 2)
+lines(crs$year, crs$af, type = "b", pch = 19, col = "firebrick", lwd = 3)
+text(2025.6, crs$af[crs$year == 2025], "Badlands", adj = 0, col = "firebrick", font = 2, xpd = NA)
+text(2025.6, rng$af[rng$year == 2025], "Land within\n500 m", adj = 0, col = "grey35", font = 2, xpd = NA)
+text(2021, 2.5, "Closed", font = 3)
+```
+
+:::
+
+## Each course, year by year, against the land around it {#by-year}
+
+::: {.slide-text}
+
+The courses show no drop when the cut began in 2024. Against the land around
+them, the median course lost the least water in 2023, the year of approval.
+
+:::
+
+::::: {.columns}
+
+:::: {.column width="30%"}
+
+::: {.slide-text}
+
+- Each grey line is one course minus its 500 m ring, set to zero in 2023. Grey
+  shading marks the new budget.
+- In 2025, 29 of 38 courses were above their 2023 level.
+- The budget caps water delivered. OpenET measures water that evaporates.
+
+:::
+
+::::
+
+:::: {.column width="70%"}
+
+```{r}
+#| label: by-year-plot
+#| ref.label: by-year
+#| echo: false
+#| results: hide
+#| purl: false
+#| fig-width: 6.8
+#| fig-height: 4.25
+#| out-width: "100%"
+```
+
+
+::::
+
+:::::
+
+::: {.content-visible unless-format="revealjs"}
+
+**The ring.** For each course, Earth Engine took the land within 500 m of its
+outline, removed every golf course, and averaged OpenET in that ring each month
+(`tools/golf_ring_et.py`, run on 2 December 2026; the table is
+`data/golf_ring_et_monthly.csv`). The ring holds houses, streets and other lawns.
+It shares the course's weather, so the course minus its ring nets out a hot or a
+cool year.
+
+**Which year to compare with.** The figure sets each course's gap in 2023 to
+zero. Against 2023, the median course lost 0.12 acre-feet per acre more in 2024
+and 0.05 more in 2025. Against 2022, the year before approval, the median course
+lost 0.07 less in 2025, and 30 of 38 courses fell. The answer turns on 2023, an
+unusual year for every course.
+
+**Why the policy need not lower every course.** The new budget binds only the
+courses that used more than it allows. The water authority's 2026 plan says many
+courses "are already using less water than allowed". The rule binds the
+customers of the Las Vegas Valley Water District, and Henderson and North Las
+Vegas run their own utilities. And a course that stops over-watering mostly cuts
+the water that drains below the roots, which OpenET does not count.
+
+The code that draws the figure:
+
+```{r}
+#| label: by-year
+#| script: "Each course, year by year, against the land around it"
+#| fig-show: hide
+#| filename: "R Console, in the 27-satellite-gee folder. Uses golf, yr and open from the slides above."
+med <- tapply(open$af_acre, open$year, median)     # the yearly medians, for Practice 2 and 5
+bad <- yr[yr$status == "closed", ]                # Badlands, closed since 2016
+ring <- read.csv("data/golf_ring_et_monthly.csv")
+both <- merge(golf, ring[, c("course_id", "month", "et_ring_mm")])
+y2 <- aggregate(cbind(et_mm, et_ring_mm) ~ name + status + year, data = both, FUN = sum)
+y2$gap <- (y2$et_mm - y2$et_ring_mm) / 304.8          # course minus ring, acre-feet per acre
+w <- reshape(y2[, c("name", "status", "year", "gap")], idvar = c("name", "status"),
+             timevar = "year", direction = "wide")
+rel <- as.matrix(w[, paste0("gap.", 2019:2025)]) - w$gap.2023   # change since 2023
+is_open <- w$status == "open"
+ev <- 2019:2025 - 2024                                # years since the cut took effect
+par(mar = c(4.2, 4.6, 1, 6.5), las = 1, cex = 1.15)
+plot(range(ev), c(-0.5, 0.65), type = "n", xaxt = "n", bty = "l",
+     xlab = "Years since the cut took effect (0 = 2024)", ylab = "Change since 2023 (acre-feet per acre)")
+rect(-0.5, -1, 1.5, 1, col = "grey93", border = NA)             # the years with the new budget
+abline(h = 0, col = "grey40", lty = 3)
+axis(1, at = ev, labels = paste0(ev, "\n", 2019:2025), padj = 0.5)
+matlines(ev, t(rel[is_open, ]), lty = 1, col = adjustcolor("grey50", 0.45))
+med_rel <- apply(rel[is_open, ], 2, median)
+lines(ev, med_rel, lwd = 4); points(ev, med_rel, pch = 19, cex = 1.2)
+lines(ev, rel[!is_open, ], lwd = 3, lty = 2, col = "firebrick")
+text(1.1, med_rel[7], "Median course", adj = 0, font = 2, xpd = NA)
+text(1.1, rel[!is_open, 7] - 0.06, "Badlands", adj = 0, col = "firebrick", font = 2, xpd = NA)
+text(0.5, 0.62, "New budget", font = 3, xpd = NA)
+sum(rel[is_open, "gap.2025"] > 0)                      # courses above their 2023 level in 2025
+```
+
+**The yearly medians.** Without the ring, the median open course lost 2.29, 2.51,
+2.40, 2.36, 2.11, 2.23 and 2.13 acre-feet per acre of outline from 2019 to 2025.
+The ring's median moved with it: 1.15 to 1.18 in most years and 1.07 in 2023, a
+cooler year. So the yearly totals mostly show the weather.
+
+**Why the budget and OpenET differ.** The budget, 4.0 acre-feet per irrigated
+acre a year from 2024, counts the water a utility delivers to the course. OpenET
+counts the water that leaves as vapour from all ground inside the outline. Some
+delivered water drains below the roots, and an outline holds unwatered ground.
+So the two numbers cannot be compared directly, and a course can cut deliveries
+without a large change in what evaporates.
+
+:::
+
+## Unwatered ground inside the outlines {#outline-mix}
+
+::: {.slide-text}
+
+Each course outline covers the watered grass and the unwatered ground between the
+fairways. So each acre of watered grass loses more water than our per-acre
+numbers show.
+
+:::
+
+![](figures/27-satellite-gee/f08_outline_mix.png){.nostretch width="76%" fig-align="center"}
+
+[The cells come from OpenET's July 2024 image, `data/et_2024_07.tif` (CC BY 4.0).
+Outlines © OpenStreetMap contributors (ODbL).]{.source}
+
+::: {.content-visible unless-format="revealjs"}
+
+OpenET misses by 15.8 mm a month on average against ground stations on cropland
+([Volk et al., Nature Water, 2024](https://doi.org/10.1038/s44221-023-00181-7)).
+They tested no turf sites.
+
+The Revere Golf Club lost the least of the open courses in 2024, 1.60 acre-feet
+per acre of outline over 535 acres. Badlands, unwatered since 2016, lost 0.6 to
+0.8 acre-feet per acre a year. The budget also counts water applied, and some
+applied water drains below the roots and never evaporates.
+
+**Volk et al. in full.** They compared OpenET's ensemble with 152 ground
+stations across the contiguous US, most of them towers that measure the water
+vapour leaving the land. On cropland the ensemble missed by 15.8 mm a month on
+average, 17 percent of the mean. Errors were larger on desert shrubland and
+grassland. The paper tests no irrigated urban grass or golf courses.
+
+:::
+
+## Summary {#summary}
+
+::: {.slide-text}
+
+Google runs your script on the computers that store the images.
+
+- Use Earth Engine for many images and a small result, like our 206 KB table
+  from 96 GB of images.
+- Read the dataset page. Save its ID and the date of your run.
+- Google sets the limits and the terms of use.
+- In the papers I found, economists most often average a catalog dataset over
+  zip codes or plots.
+- Against the land around them, the golf courses show no drop in water lost when
+  the 2024 budget cut began.
+
+:::
+
+## Practice {#practice}
+
+::: {.content-visible when-format="revealjs"}
+
+The session page has seven practice tasks and their solutions. Run tasks 1 to 6
+in R after the code on the session page. Task 7 needs only a browser.
+
+- **1–2** Rank the open courses by water lost in 2024, then compare years.
+- **3–4** Find summer's share of the 2024 water, and add up each year's
+  acre-feet.
+- **5** Compare Badlands with the open courses' median.
+- **6** Recompute each course's July 2024 water in R from the OpenET image.
+- **7** Read the CHIRPS daily rainfall page in the Earth Engine catalog.
+
+:::
+
+::: {.content-hidden when-format="revealjs"}
+
+```{r}
+#| label: practice
+#| exercise: true
+#| script: "Practice"
+#| eval: false
+# Practice. Tasks 1 to 6 run in the 27-satellite-gee folder after the slides' code has built
+# golf, yr, open, med and bad. Task 7 needs only a browser.
+
+# The table
+#  1. Courses ranked in 2024. Which three open courses lost the most acre-feet per acre of
+#     outline, and which lost the least?
+#  2. Years compared. How many of the 38 open courses lost less in 2023 than in 2022, and how
+#     many lost more in 2024 than in 2023? Then compare each course's mean for 2024-2025 with
+#     its mean for 2019-2022. Hint: reshape() puts one course per row with a column per year.
+#  3. Summer's share. Weight each course by its acres. What share of the open courses' 2024
+#     water left in June, July and August?
+#  4. Total acre-feet. Keep acres in the yearly table with
+#     aggregate(et_mm ~ name + status + acres + year, ...). Multiply acre-feet per acre by acres
+#     and sum over the open courses for each year.
+#  5. The closed course. Divide Badlands' yearly value by the open median.
+# On your own computer
+#  6. July 2024 in R. Use exactextractr::exact_extract(r, courses, "mean") on
+#     data/et_2024_07.tif and data_clean/golf_courses.gpkg, after st_transform() to the image's
+#     coordinate system (EPSG:32611). Compare with the table's 2024-07 rows.
+# In the catalog
+#  7. Rainfall's page. Find CHIRPS daily in the Earth Engine catalog. Report its pixel size,
+#     first date, unit and terms of use.
+```
+
+::: {.callout-tip collapse="true"}
+
+## Solutions
+
+```{r}
+#| label: practice-solutions
+#| purl: false
+#| collapse: true
+#| warning: false
+#| message: false
+# 1. Courses ranked in 2024
+o24 <- open[open$year == "2024", ]
+o24 <- o24[order(-o24$af_acre), c("name", "af_acre")]
+head(o24, 3)
+tail(o24, 1)
+yr[yr$af_acre > 4, c("name", "year", "af_acre")]
+# 2. Years compared
+w <- reshape(open[, c("name", "year", "af_acre")], idvar = "name", timevar = "year",
+             direction = "wide")
+sum(w$af_acre.2023 < w$af_acre.2022)
+sum(w$af_acre.2024 > w$af_acre.2023)
+before <- rowMeans(w[, paste0("af_acre.", 2019:2022)])
+after  <- rowMeans(w[, paste0("af_acre.", 2024:2025)])
+w$change <- after - before
+c(lower_after = sum(after < before), median_change = round(median(w$change), 2))
+round(c(median(before), median(after)), 2)
+head(w[order(w$change), c("name", "change")], 3)
+# 3. Summer's share, weighted by acres and unweighted
+s <- golf[golf$status == "open" & golf$year == "2024", ]
+summer <- s$mon %in% 6:8
+round(100 * c(weighted   = sum(s$et_mm[summer] * s$acres[summer]) / sum(s$et_mm * s$acres),
+              unweighted = sum(s$et_mm[summer]) / sum(s$et_mm)), 1)
+# 4. Total acre-feet
+yr2 <- aggregate(et_mm ~ name + status + acres + year, data = golf, FUN = sum)
+yr2$af <- yr2$et_mm / 304.8 * yr2$acres
+o2 <- yr2[yr2$status == "open", ]
+round(tapply(o2$af, o2$year, sum))
+round(c(median(o2$af[o2$year == "2024"]), mean(o2$af[o2$year == "2024"])))
+# 5. The closed course over the open median
+round(bad$af_acre / med, 2)
+# 6. July 2024 in R
+want <- c("sf", "terra", "exactextractr")
+need <- want[!(want %in% installed.packages()[,"Package"])]
+if (length(need)) install.packages(need)
+invisible(lapply(want, function(i) require(i, character.only=TRUE)))
+rm(want, need)
+r <- rast("data/et_2024_07.tif")
+courses <- st_transform(st_read("data_clean/golf_courses.gpkg", quiet = TRUE), crs(r))
+courses$et_r <- exact_extract(r, courses, "mean", progress = FALSE)
+jul <- golf[golf$month == "2024-07", c("name", "et_mm")]
+both <- merge(st_drop_geometry(courses)[, c("name", "et_r")], jul, by = "name")
+both$diff <- abs(both$et_r - both$et_mm)
+round(c(courses = nrow(both), median = median(both$diff), largest = max(both$diff)), 3)
+```
+
+In task 1, Shadow Creek lost the most in 2024 (3.92 acre-feet per acre of
+outline), then Las Vegas Golf Club and Las Vegas National (3.33 each). The Revere
+lost the least, 1.60. No open course passed 4.0 in 2024. The only course-year
+above 4.0 is Shadow Creek in 2020, at 4.004. In task 2, 37 of the 38 open courses
+lost less in 2023 than in 2022, and 35 lost more in 2024 than in 2023. 33 of 38
+have a lower mean in 2024 and 2025 than in 2019 to 2022. The median change is
+−0.10, and the two medians are 2.38 and 2.21. The largest drops are Canyon Gate
+(−0.49), Anthem (−0.36) and Bear's Best (−0.33). In task 3, 44.0% of the 2024
+water left in June, July and August, weighting by acres. Counting each course the
+same gives 44.6%. In task 4, the open courses lost 16,826, 18,034, 17,260,
+17,169, 15,494, 16,821 and 15,951 acre-feet from 2019 to 2025. In 2024 the median
+course lost 406 acre-feet and the mean course 443. LVVWD says an average course
+"consumes about 725 acre-feet of water each year", which counts water applied. In
+task 5, Badlands lost 0.28 to 0.36 times the open median. In task 6, R and Earth
+Engine differ by 0.014 mm for the median course and by 0.052 mm at most. In task
+7, CHIRPS daily (`UCSB-CHG/CHIRPS/DAILY`) has 5,566 m pixels and starts on 1
+January 1981. Its band `precipitation` is in mm per day, and the data are in the
+public domain.
+
+:::
+
+## Quick reference {#reference}
+
+| Function | What it does |
+|:--|:--|
+| `ee.FeatureCollection()` | opens a table of shapes in Earth Engine |
+| `ee.ImageCollection()` | opens a stack of images in Earth Engine |
+| `.filterDate()` | keeps the images in a date range, end date left out |
+| `.filterBounds()` | keeps the images that cover a set of shapes |
+| `.select()` | keeps some bands |
+| `.map()` | applies a function to every image or shape of a collection |
+| `.reduceRegions()` | summarises an image inside each shape of a table |
+| `ee.Reducer.mean()` | the mean, weighting edge cells by their share inside |
+| `.flatten()` | stacks a collection of tables into one table |
+| `print()` | shows a result in the Console |
+| `Export.table.toDrive()` | creates a task that writes a table to Google Drive |
+| `aggregate()` | sums or averages a column within groups |
+| `tapply()` | applies a function to a column within groups |
+| `exact_extract()` | the mean of a raster inside each polygon, in R |
+
+## Sources {#sources}
+
+OpenET: monthly ensemble evapotranspiration,
+`projects/openet/assets/ensemble/conus/gridmet/monthly/v2_1`, CC BY 4.0, credit
+"OpenET, CC BY 4.0". Course outlines: © OpenStreetMap contributors, Open
+Database License (ODbL). Forest change: Hansen et al. (Science, 2013), current
+version, CC BY 4.0. Catalog pages and previews: Earth Engine Data Catalog,
+captured 1 December 2026 without signing in. Code Editor screens: my account, 1
+December 2026. Community catalog: gee-community-catalog.org, read on 1 December
+2026. Paper figures: the working-paper versions linked on their slides. The
+README in the zip gives each source's address and licence.
+
+**Links:** [slides](27-satellite-gee-slides.html) · [Syllabus](../syllabus.qmd)
+
+:::
+
+```{r}
+#| purl: false
+#| include: false
+source(file.path(session_dir, "_purl.R"))
+purl_session(file.path(session_dir, "27-satellite-gee.qmd"),
+             file.path(session_dir, "27-satellite-gee.R"))
+```

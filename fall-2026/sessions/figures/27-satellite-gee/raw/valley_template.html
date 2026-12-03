@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Las Vegas golf courses: OpenET in July 2024</title>
+<!-- AEM 6850, session 27. The Las Vegas valley (UTM zone 11N): OpenET's evapotranspiration for July 2024
+     (30 m cells, mm; OpenET, CC BY 4.0), read through Earth Engine, with the 39 golf-course outlines
+     (OpenStreetMap contributors, ODbL). Built by _figures-27.R (block valley_viewer). No library and no
+     network request: the page reads only the image in valley/. Hover over an outline for its name. -->
+<style>
+  :root { --ink: #222; --rule: #bbb; --acc: #C0392B; }
+  html, body { margin: 0; padding: 0; height: 100%; background: #fff; color: var(--ink);
+               font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 15px; }
+  body { display: flex; flex-direction: column; overflow: hidden; }
+  .bar { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-bottom: 1px solid var(--rule); flex: none; flex-wrap: wrap; }
+  .bar button { font: inherit; padding: 4px 12px; border: 1px solid var(--rule); background: #fff; color: var(--ink); border-radius: 4px; cursor: pointer; }
+  .bar button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .bar .hint { margin-left: auto; color: #555; }
+  .map { position: relative; flex: 1; overflow: hidden; background: #fff; cursor: grab; touch-action: none; user-select: none; }
+  .map.drag { cursor: grabbing; }
+  .stage { position: absolute; left: 0; top: 0; width: @W@px; height: @H@px; transform-origin: 0 0; }
+  .stage img { position: absolute; left: 0; top: 0; width: @W@px; height: @H@px; -webkit-user-drag: none; }
+  .stage img.et { image-rendering: pixelated; }
+  .stage svg { position: absolute; left: 0; top: 0; overflow: visible; }
+  .stage svg .halo { display: none; }
+  .stage svg.off { display: none; }
+  .stage svg path { fill: rgba(0,0,0,0); stroke: #E00000; stroke-width: var(--sw); pointer-events: all; }
+  .stage svg path.closed { stroke: #E00000; }
+  .stage svg path:hover { stroke: #111; stroke-width: calc(var(--sw) * 1.5); }
+  .box { position: absolute; background: rgba(255,255,255,0.94); border: 1px solid var(--rule); padding: 6px 8px; }
+  .info { left: 8px; top: 8px; font-weight: 700; }
+  .info span { display: block; font-weight: 400; margin-top: 2px; }
+  .key { left: 8px; bottom: 8px; }
+  .key .sw { display: inline-block; width: 22px; height: 12px; margin-right: 1px; vertical-align: middle; }
+  .key .lab { display: flex; justify-content: space-between; font-size: 12px; margin-top: 2px; }
+  .scale { right: 8px; bottom: 8px; text-align: center; }
+  .scale .rule { height: 6px; background: var(--ink); margin: 4px auto 0; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <button data-o="1">Outlines</button>
+  <button data-z="in">Zoom in</button>
+  <button data-z="out">Zoom out</button>
+  <span class="hint">Scroll or pinch to zoom, drag to pan, double click to reset</span>
+</div>
+<div class="map" id="map">
+  <div class="stage" id="stage">
+    <img src="valley/et.png" id="et" class="et" alt="OpenET evapotranspiration over the Las Vegas valley, July 2024, 30 m cells" draggable="false">
+    <svg class="off" width="@W@" height="@H@" viewBox="0 0 @W@ @H@">@PATHS@</svg>
+  </div>
+  <div class="box info" id="info"></div>
+  <div class="box key" id="key">mm of water in July 2024<br>
+    <span class="sw" style="background:#EFE7D6"></span><span class="sw" style="background:#E3D9B8"></span><span class="sw" style="background:#CFD79B"></span><span class="sw" style="background:#A8CD86"></span><span class="sw" style="background:#73B974"></span><span class="sw" style="background:#3F9F67"></span><span class="sw" style="background:#1F7F63"></span><span class="sw" style="background:#0B5C5A"></span>
+    <div class="lab"><span>0</span><span>50</span><span>100</span><span>over 160</span></div></div>
+  <div class="box scale"><span id="scaletext">5 km</span><div class="rule" id="scalerule"></div></div>
+</div>
+<script>
+(function () {
+  var map = document.getElementById("map"), stage = document.getElementById("stage");
+  var et = document.getElementById("et");
+  var info = document.getElementById("info"), key = document.getElementById("key");
+  var NOTES = {et: ["OpenET, July 2024", "Water leaving as vapour, 30 m cells. Outlines shows the 39 golf courses."]};
+  var svg = document.querySelector(".stage svg"), halo = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  halo.setAttribute("class", "halo");
+  svg.querySelectorAll("path").forEach(function (p) { var c = p.cloneNode(true); c.removeAttribute("class"); c.removeAttribute("style"); c.innerHTML = ""; halo.appendChild(c); });
+  svg.insertBefore(halo, svg.firstChild);
+  var s0 = 1, s = 1, tx = 0, ty = 0, layer = "et";
+  function show(l) {
+    layer = l;
+    info.innerHTML = NOTES[l][0] + "<span>" + NOTES[l][1] + "</span>";
+  }
+  function nice(m) { var p = Math.pow(10, Math.floor(Math.log10(m))), f = m / p; return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p; }
+  function render() {
+    var W = map.clientWidth, H = map.clientHeight, m = 60;
+    tx = Math.min(W - m, Math.max(m - @W@ * s, tx)); ty = Math.min(H - m, Math.max(m - @H@ * s, ty));
+    stage.style.transform = "translate(" + tx + "px," + ty + "px) scale(" + s + ")";
+    var px = 2.5 + 2.5 * Math.min(1, Math.max(0, (s / s0 - 1) / 4));   // 2.5 px for the whole valley, 5 px close up
+    svg.style.setProperty("--sw", (px / s) + "px");
+    var bar = nice(110 / s);
+    document.getElementById("scaletext").textContent = bar >= 1000 ? (bar / 1000) + " km" : bar + " m";
+    document.getElementById("scalerule").style.width = (bar * s) + "px";
+  }
+  function reset() {
+    var W = map.clientWidth, H = map.clientHeight;
+    s0 = Math.min(W / @W@, H / @H@); s = s0; tx = W / 2 - @W@ / 2 * s; ty = H / 2 - @H@ / 2 * s; render();
+  }
+  function zoomAt(f, cx, cy) {
+    var ns = Math.min(s0 * 40, Math.max(s0 * 0.8, s * f)); f = ns / s;
+    tx = cx - (cx - tx) * f; ty = cy - (cy - ty) * f; s = ns; render();
+  }
+  document.querySelectorAll(".bar button[data-z]").forEach(function (b) { b.addEventListener("click", function () {
+    zoomAt(b.dataset.z === "in" ? 1.6 : 1 / 1.6, map.clientWidth / 2, map.clientHeight / 2); }); });
+  document.querySelectorAll(".bar button[data-o]").forEach(function (b) { b.addEventListener("click", function () {
+    svg.classList.toggle("off"); b.classList.toggle("on", !svg.classList.contains("off")); }); });
+  map.addEventListener("dblclick", function (e) { e.preventDefault(); reset(); });
+  map.addEventListener("wheel", function (e) {
+    e.preventDefault(); var r = map.getBoundingClientRect(), dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+    zoomAt(Math.exp(-dy * 0.002), e.clientX - r.left, e.clientY - r.top);
+  }, {passive: false});
+  var P = {}, last = null;
+  function pts() { return Object.keys(P).map(function (k) { return P[k]; }); }
+  map.addEventListener("pointerdown", function (e) {
+    map.setPointerCapture(e.pointerId); var r = map.getBoundingClientRect();
+    P[e.pointerId] = {x: e.clientX - r.left, y: e.clientY - r.top}; last = null; map.classList.add("drag");
+  });
+  map.addEventListener("pointermove", function (e) {
+    if (!P[e.pointerId]) return;
+    var r = map.getBoundingClientRect(); P[e.pointerId] = {x: e.clientX - r.left, y: e.clientY - r.top};
+    var p = pts(), cur;
+    if (p.length === 1) cur = {x: p[0].x, y: p[0].y, d: 0};
+    else { var a = p[0], b = p[1]; cur = {x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y)}; }
+    if (last && last.n === p.length) {
+      tx += cur.x - last.x; ty += cur.y - last.y;
+      if (p.length > 1 && last.d > 0) zoomAt(cur.d / last.d, cur.x, cur.y); else render();
+    }
+    cur.n = p.length; last = cur;
+  });
+  function up(e) { delete P[e.pointerId]; last = null; if (!pts().length) map.classList.remove("drag"); }
+  map.addEventListener("pointerup", up); map.addEventListener("pointercancel", up);
+  window.addEventListener("resize", reset);
+  show("et"); reset();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wynn Golf Course: OpenET and the aerial photo</title>
+<!-- AEM 6850, session 27. Wynn Golf Course, Las Vegas, in a 2.4 km square (UTM zone 11N). Layers: OpenET's
+     evapotranspiration for July 2024 (30 m cells, mm; OpenET, CC BY 4.0) and USDA's aerial photo (NAIP,
+     11 June 2022, 1.2 m, public domain), both read through Earth Engine. Built by _figures-27.R
+     (block wynn_viewer). No library and no network request: the page reads only the two images in wynn/. -->
+<style>
+  :root { --ink: #222; --rule: #bbb; --acc: #C0392B; }
+  html, body { margin: 0; padding: 0; height: 100%; background: #fff; color: var(--ink);
+               font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 15px; }
+  body { display: flex; flex-direction: column; overflow: hidden; }
+  .bar { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-bottom: 1px solid var(--rule); flex: none; flex-wrap: wrap; }
+  .bar button { font: inherit; padding: 4px 12px; border: 1px solid var(--rule); background: #fff; color: var(--ink); border-radius: 4px; cursor: pointer; }
+  .bar button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .bar .hint { margin-left: auto; color: #555; }
+  .map { position: relative; flex: 1; overflow: hidden; background: #fff; cursor: grab; touch-action: none; user-select: none; }
+  .map.drag { cursor: grabbing; }
+  .stage { position: absolute; left: 0; top: 0; width: 2400px; height: 2400px; transform-origin: 0 0; }
+  .stage img { position: absolute; left: 0; top: 0; width: 2400px; height: 2400px; -webkit-user-drag: none; }
+  .stage img.et { image-rendering: pixelated; }
+  .stage svg { position: absolute; left: 0; top: 0; overflow: visible; }
+  .stage svg .halo { display: none; }
+  .stage svg.off { display: none; }
+  .box { position: absolute; background: rgba(255,255,255,0.94); border: 1px solid var(--rule); padding: 6px 8px; }
+  .info { left: 8px; top: 8px; font-weight: 700; }
+  .info span { display: block; font-weight: 400; margin-top: 2px; }
+  .key { left: 8px; bottom: 8px; }
+  .key .sw { display: inline-block; width: 22px; height: 12px; margin-right: 1px; vertical-align: middle; }
+  .key .lab { display: flex; justify-content: space-between; font-size: 12px; margin-top: 2px; }
+  .scale { right: 8px; bottom: 8px; text-align: center; }
+  .scale .rule { height: 6px; background: var(--ink); margin: 4px auto 0; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <button data-l="et" class="on">OpenET, July 2024</button>
+  <button data-l="photo">Aerial photo</button>
+  <button data-l="both">Both</button>
+  <button data-o="1">Outlines</button>
+  <button data-z="in">Zoom in</button>
+  <button data-z="out">Zoom out</button>
+  <span class="hint">Scroll or pinch to zoom, drag to pan, double click to reset</span>
+</div>
+<div class="map" id="map">
+  <div class="stage" id="stage">
+    <img src="wynn/photo.jpg" id="photo" alt="USDA aerial photo of Wynn Golf Course, 11 June 2022" draggable="false">
+    <img src="wynn/et.png" id="et" class="et" alt="OpenET evapotranspiration over Wynn Golf Course, July 2024, 30 m cells" draggable="false">
+    <svg class="off" width="2400" height="2400" viewBox="0 0 2400 2400"><path d="@PATH@" fill="none" stroke="#E00000" style="stroke-width: var(--sw)"/></svg>
+  </div>
+  <div class="box info" id="info"></div>
+  <div class="box key" id="key">mm of water in July 2024<br>
+    <span class="sw" style="background:#EFE7D6"></span><span class="sw" style="background:#E3D9B8"></span><span class="sw" style="background:#CFD79B"></span><span class="sw" style="background:#A8CD86"></span><span class="sw" style="background:#73B974"></span><span class="sw" style="background:#3F9F67"></span><span class="sw" style="background:#1F7F63"></span><span class="sw" style="background:#0B5C5A"></span>
+    <div class="lab"><span>0</span><span>50</span><span>100</span><span>over 160</span></div></div>
+  <div class="box scale"><span id="scaletext">500 m</span><div class="rule" id="scalerule"></div></div>
+</div>
+<script>
+(function () {
+  var map = document.getElementById("map"), stage = document.getElementById("stage");
+  var et = document.getElementById("et"), photo = document.getElementById("photo");
+  var info = document.getElementById("info"), key = document.getElementById("key");
+  var NOTES = {
+    et: ["OpenET, July 2024", "Water leaving as vapour, 30 m cells. Course mean @MEAN@ mm."],
+    photo: ["USDA aerial photo", "11 June 2022, 1.2 m pixels"],
+    both: ["OpenET over the photo", "OpenET at 55% opacity"]
+  };
+  var svg = document.querySelector(".stage svg"), halo = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  halo.setAttribute("class", "halo");
+  svg.querySelectorAll("path").forEach(function (p) { var c = p.cloneNode(true); c.removeAttribute("class"); c.removeAttribute("style"); c.innerHTML = ""; halo.appendChild(c); });
+  svg.insertBefore(halo, svg.firstChild);
+  var s0 = 1, s = 1, tx = 0, ty = 0, layer = "et";
+  function show(l) {
+    layer = l;
+    et.style.display = l === "photo" ? "none" : ""; et.style.opacity = l === "both" ? 0.55 : 1;
+    key.style.display = l === "photo" ? "none" : "";
+    info.innerHTML = NOTES[l][0] + "<span>" + NOTES[l][1] + "</span>";
+    document.querySelectorAll(".bar button[data-l]").forEach(function (b) { b.classList.toggle("on", b.dataset.l === l); });
+  }
+  function nice(m) { var p = Math.pow(10, Math.floor(Math.log10(m))), f = m / p; return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p; }
+  function render() {
+    var W = map.clientWidth, H = map.clientHeight, m = 60;
+    tx = Math.min(W - m, Math.max(m - 2400 * s, tx)); ty = Math.min(H - m, Math.max(m - 2400 * s, ty));
+    stage.style.transform = "translate(" + tx + "px," + ty + "px) scale(" + s + ")";
+    svg.style.setProperty("--sw", (5 / s) + "px");
+    var bar = nice(110 / s);
+    document.getElementById("scaletext").textContent = bar >= 1000 ? (bar / 1000) + " km" : bar + " m";
+    document.getElementById("scalerule").style.width = (bar * s) + "px";
+  }
+  function reset() {
+    var W = map.clientWidth, H = map.clientHeight;
+    s0 = Math.min(W, H) / 1700; s = s0; tx = W / 2 - 1200 * s; ty = H / 2 - 1200 * s; render();
+  }
+  function zoomAt(f, cx, cy) {
+    var ns = Math.min(s0 * 12, Math.max(s0 * 0.6, s * f)); f = ns / s;
+    tx = cx - (cx - tx) * f; ty = cy - (cy - ty) * f; s = ns; render();
+  }
+  document.querySelectorAll(".bar button[data-l]").forEach(function (b) { b.addEventListener("click", function () { show(b.dataset.l); }); });
+  document.querySelectorAll(".bar button[data-z]").forEach(function (b) { b.addEventListener("click", function () {
+    zoomAt(b.dataset.z === "in" ? 1.6 : 1 / 1.6, map.clientWidth / 2, map.clientHeight / 2); }); });
+  document.querySelectorAll(".bar button[data-o]").forEach(function (b) { b.addEventListener("click", function () {
+    svg.classList.toggle("off"); b.classList.toggle("on", !svg.classList.contains("off")); }); });
+  map.addEventListener("dblclick", function (e) { e.preventDefault(); reset(); });
+  map.addEventListener("wheel", function (e) {
+    e.preventDefault(); var r = map.getBoundingClientRect(), dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+    zoomAt(Math.exp(-dy * 0.002), e.clientX - r.left, e.clientY - r.top);
+  }, {passive: false});
+  var P = {}, last = null;
+  function pts() { return Object.keys(P).map(function (k) { return P[k]; }); }
+  map.addEventListener("pointerdown", function (e) {
+    map.setPointerCapture(e.pointerId); var r = map.getBoundingClientRect();
+    P[e.pointerId] = {x: e.clientX - r.left, y: e.clientY - r.top}; last = null; map.classList.add("drag");
+  });
+  map.addEventListener("pointermove", function (e) {
+    if (!P[e.pointerId]) return;
+    var r = map.getBoundingClientRect(); P[e.pointerId] = {x: e.clientX - r.left, y: e.clientY - r.top};
+    var p = pts(), cur;
+    if (p.length === 1) cur = {x: p[0].x, y: p[0].y, d: 0};
+    else { var a = p[0], b = p[1]; cur = {x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y)}; }
+    if (last && last.n === p.length) {
+      tx += cur.x - last.x; ty += cur.y - last.y;
+      if (p.length > 1 && last.d > 0) zoomAt(cur.d / last.d, cur.x, cur.y); else render();
+    }
+    cur.n = p.length; last = cur;
+  });
+  function up(e) { delete P[e.pointerId]; last = null; if (!pts().length) map.classList.remove("drag"); }
+  map.addEventListener("pointerup", up); map.addEventListener("pointercancel", up);
+  window.addEventListener("resize", reset);
+  show("et"); reset();
+})();
+</script>
+</body>
+</html>
